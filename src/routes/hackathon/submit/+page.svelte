@@ -160,7 +160,10 @@
 						<input
 							id="dm"
 							name="demo"
-							type="url"
+							type="text"
+							inputmode="url"
+							autocapitalize="off"
+							spellcheck="false"
 							value={kept(form?.demo, data.draft?.demo)}
 							required
 							placeholder="goose.you.dev"
