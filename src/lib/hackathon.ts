@@ -11,11 +11,11 @@ type WallTime = { year: number; month: number; day: number; hour: number; minute
 
 /** Thu Nov 26, 2026, 9:00 PM America/New_York. */
 export const KICKOFF: WallTime = { year: 2026, month: 11, day: 26, hour: 21, minute: 0 };
-/** Sun Dec 6, 2026, 11:59 PM America/New_York. */
-export const DEADLINE: WallTime = { year: 2026, month: 12, day: 6, hour: 23, minute: 59 };
+/** Mon Dec 14, 2026, 12:00 AM America/New_York. End of Sunday Dec 13 ET. */
+export const DEADLINE: WallTime = { year: 2026, month: 12, day: 14, hour: 0, minute: 0 };
 
-export const CHALLENGE_SPAN = 'live now, ends dec 6';
-export const CHALLENGE_CLOSES = 'closes Sun Dec 6 at 11:59pm ET';
+export const CHALLENGE_SPAN = 'live now, ends dec 14';
+export const CHALLENGE_CLOSES = 'closes Mon Dec 14 at 12:00am ET';
 
 export function zonedWallTime(time: WallTime, timeZone = ET): Date {
 	let utc = Date.UTC(time.year, time.month - 1, time.day, time.hour, time.minute, 0);
@@ -62,7 +62,7 @@ function pad(value: number): string {
 	return String(value).padStart(2, '0');
 }
 
-/** Always the time remaining until 11:59pm ET on Dec 6, even before kickoff. */
+/** Always the time remaining until 12:00am ET on Dec 14, even before kickoff. */
 export function timeUntilDeadline(now: Date): Countdown {
 	return countdownAt(now, new Date(0), hackathonDeadline());
 }

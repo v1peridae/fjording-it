@@ -38,7 +38,7 @@ export async function refreshPerson(
 
 function daysToStore(today: string): string[] {
 	const days = new Set(challengeDayKeys());
-	if (today >= '2026-11-26' && today <= '2026-12-07') days.add(today);
+	if (today >= '2026-11-26' && today <= '2026-12-13') days.add(today);
 	return [...days].sort();
 }
 

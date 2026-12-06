@@ -69,7 +69,8 @@ test('coding time on a linked project counts for that ET day', () => {
 	assert.equal(window.days[0]?.people, 0);
 	assert.equal(window.days[1]?.people, 2);
 	assert.equal(window.days[1]?.hours, 2);
-	assert.equal(window.days.length, 11);
+	assert.equal(window.days.at(-1)?.day, '2026-12-13');
+	assert.equal(window.days.length, 18);
 });
 
 test('the project picker uses the all-time list and skips an empty first response', async () => {
