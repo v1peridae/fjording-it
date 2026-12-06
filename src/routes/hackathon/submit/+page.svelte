@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CHALLENGE_CLOSES, CHALLENGE_SPAN } from '#lib/hackathon.ts';
+	import { CHALLENGE_CLOSES, CHALLENGE_HOURS_HINT, CHALLENGE_SPAN } from '#lib/hackathon.ts';
 	import { displayName } from '#lib/participant-identity.ts';
 	import type { PageProps } from './$types';
 	import PublicNav from '../PublicNav.svelte';
@@ -15,9 +15,14 @@
 	let shipAs = $derived(displayName(data.participant?.name) ?? data.participant?.email ?? null);
 	let draftTimer: ReturnType<typeof setTimeout> | undefined;
 
-	function kept(posted: string | undefined, saved: string | undefined) {
-		return posted ?? saved ?? '';
+	function shown(posted: string | undefined, draft: string | undefined, saved: string | undefined) {
+		if (posted !== undefined) return posted;
+		if (draft) return draft;
+		return saved ?? '';
 	}
+
+	let typedStory = $state<string | undefined>(undefined);
+	let storyText = $derived(typedStory ?? shown(form?.description, data.draft?.description, data.saved?.description));
 
 	function sendDraft(form: HTMLFormElement) {
 		const body = new FormData(form);
@@ -111,7 +116,7 @@
 				<p class="banner strip torn">{CHALLENGE_SPAN} <span class="close">{CHALLENGE_CLOSES}</span></p>
 			{/if}
 			{#if data.shipped}
-				<p class="banner strip torn">shipped.</p>
+				<p class="banner strip torn ok">shipped. we have it. it's in the review queue.</p>
 			{/if}
 			{#if form?.error || data.notice}
 				<p class="banner strip torn">{form?.error ?? data.notice}</p>
@@ -127,6 +132,7 @@
 						{data.tracker.hours} of 5h{data.tracker.eligible ? ' · eligible' : ''}
 					{/if}
 				</p>
+				<p class="hint">{CHALLENGE_HOURS_HINT}. hackatime's all-time total can be higher.</p>
 			{/if}
 			{#if !data.participant}
 				<p class="sub">sign in with hack club, then connect hackatime and pick a project.</p>
@@ -136,7 +142,7 @@
 				<div class="fields">
 					<div class="f">
 						<label for="pn">project name</label>
-						<input id="pn" name="project" value={kept(form?.project, data.draft?.project)} placeholder="goose tracker 3000" required />
+						<input id="pn" name="project" value={shown(form?.project, data.draft?.project, data.saved?.project)} placeholder="goose tracker 3000" required />
 					</div>
 					<div class="f">
 						<p class="lab" id="hk-l">fjording project</p>
@@ -153,7 +159,7 @@
 					</div>
 					<div class="f">
 						<label for="gh">github repo <em class="req">required</em></label>
-						<input id="gh" name="repo" value={kept(form?.repo, data.draft?.repo)} required placeholder="github.com/you/goose" />
+						<input id="gh" name="repo" value={shown(form?.repo, data.draft?.repo, data.saved?.repo)} required placeholder="github.com/you/goose" />
 					</div>
 					<div class="f">
 						<label for="dm">playable url <em class="req">required</em></label>
@@ -164,7 +170,7 @@
 							inputmode="url"
 							autocapitalize="off"
 							spellcheck="false"
-							value={kept(form?.demo, data.draft?.demo)}
+							value={shown(form?.demo, data.draft?.demo, data.saved?.demo)}
 							required
 							placeholder="goose.you.dev"
 						/>
@@ -177,8 +183,11 @@
 							ondrop={ondrop}
 						>
 							<input id="shot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp" onchange={onfile} />
-							<b>drop a screenshot here</b>
-							{shot || 'or tap to pick one. png or jpg.'}
+							{#if data.saved?.hasScreenshot && !shot}
+								<img class="shot" src="/hackathon/details/screenshot" alt="the screenshot you shipped" />
+							{/if}
+							<b>{data.saved?.hasScreenshot ? 'screenshot saved' : 'drop a screenshot here'}</b>
+							{shot || (data.saved?.hasScreenshot ? 'drop a new one to replace it. png or jpg.' : 'or tap to pick one. png or jpg.')}
 						</label>
 					</div>
 					<div class="f full">
@@ -187,8 +196,12 @@
 							id="bl"
 							name="description"
 							placeholder="tell us what it does, what broke, and what you figured out."
-							required>{kept(form?.description, data.draft?.description)}</textarea
-						>
+							maxlength={data.storyLimit}
+							required
+							value={storyText}
+							oninput={(event) => (typedStory = event.currentTarget.value)}
+						></textarea>
+						<p class="hint">{storyText.length} / {data.storyLimit}</p>
 					</div>
 				</div>
 				<div class="ship">

@@ -16,6 +16,8 @@ export const DEADLINE: WallTime = { year: 2026, month: 12, day: 14, hour: 0, min
 
 export const CHALLENGE_SPAN = 'live now, ends dec 14';
 export const CHALLENGE_CLOSES = 'closes Mon Dec 14 at 12:00am ET';
+/** What "your hours" means. All-time Hackatime totals are a different number. */
+export const CHALLENGE_HOURS_HINT = 'hours in the challenge, from nov 26';
 
 export function zonedWallTime(time: WallTime, timeZone = ET): Date {
 	let utc = Date.UTC(time.year, time.month - 1, time.day, time.hour, time.minute, 0);

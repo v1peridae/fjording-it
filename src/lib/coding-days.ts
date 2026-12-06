@@ -5,6 +5,11 @@ export const WINDOW_END = '2026-12-13';
 
 export type CodingSpan = { startMs: number; endMs: number };
 
+/** One day past the last stored day, so an exclusive Hackatime end_date still includes it. */
+export function spanQueryEnd(end: string): string {
+	return nextDay(end);
+}
+
 export function challengeDayKeys(): string[] {
 	const days: string[] = [];
 	let day = WINDOW_START;

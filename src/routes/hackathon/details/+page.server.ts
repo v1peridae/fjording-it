@@ -1,11 +1,12 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { privateEnv } from '#lib/server/private-env.ts';
 import { seal } from '#lib/server/admin-auth.ts';
+import { CHALLENGE_HOURS_HINT } from '#lib/hackathon.ts';
 import { displayName } from '#lib/participant-identity.ts';
 import { cleanDisplayName, lockReason, shouldReopen } from '#lib/participant-edit.ts';
 import { currentParticipant } from '#lib/server/participant.ts';
 import { appDatabase, databaseConfigured } from '#lib/server/app-db.ts';
-import { hackatimeCredentials } from '#lib/server/hackatime.ts';
+import { formatHours, hackatimeCredentials } from '#lib/server/hackatime.ts';
 import { liveProjects } from '#lib/server/live-projects.ts';
 import { refreshPerson } from '#lib/server/coding-dau.ts';
 import { patchSyncedSubmission } from '#lib/server/airtable-sync.ts';
@@ -20,7 +21,7 @@ import {
 	updateOwnProject,
 	updateOwnSubmission
 } from '#lib/server/northern-store.ts';
-import { cleanDescription, cleanProjectName, httpUrl, sniffImage } from '#lib/northern.ts';
+import { cleanDescription, cleanProjectName, httpUrl, STORY_LIMIT, sniffImage } from '#lib/northern.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const prerender = false;
@@ -43,11 +44,19 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 		const live = await liveProjects(participant.email).catch(() => null);
 		connected = Boolean(live?.linked && !live.failed);
 		projects = (live?.projects ?? []).map((project) => ({ name: project.name, hours: project.hours }));
-		projectsFailed = Boolean(live?.failed);
+		projectsFailed = live == null || Boolean(live.failed);
 	}
 
 	const db = databaseConfigured() ? await appDatabase() : null;
 	const project = db ? await participantProject(db, participant.id).catch(() => null) : null;
+	let challengeHours: string | null = null;
+	let hoursUnknown = false;
+	if (db && project) {
+		await refreshPerson(db, { participantId: participant.id, email: participant.email, hackatimeProject: project.hackatimeProject }, new Date(), true).catch(() => 'failed' as const);
+		const seconds = await codingSecondsInWindow(db, participant.id).catch(() => null);
+		if (seconds == null) hoursUnknown = true;
+		else challengeHours = formatHours(seconds);
+	}
 	const submission = db ? await ownSubmission(db, participant.id).catch(() => null) : null;
 	const reason = submission ? lockReason(submission.stage, submission.status) : null;
 	const sessionSecret = privateEnv('ADMIN_SESSION_SECRET');
@@ -78,13 +87,16 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 		projectsFailed,
 		projects,
 		ticket,
+		challengeHours,
+		hoursUnknown,
+		hoursHint: CHALLENGE_HOURS_HINT,
 		notice:
 			saved === 'reopened'
 				? "saved. it's back at the start of review."
 				: saved === '1'
 					? 'saved.'
 					: url.searchParams.get('hackatime') === 'failed'
-						? "hackatime didn't connect. try again."
+						? "hackatime didn't connect. try the link again."
 						: null
 	};
 };
@@ -119,8 +131,22 @@ export const actions: Actions = {
 		if (reason) return fail(403, { ...posted, entryError: reason });
 
 		const name = cleanProjectName(posted.project);
+		const storyText = posted.description.trim().replace(/\r\n/g, '\n');
 		const story = cleanDescription(posted.description);
-		if (!name || !story) return fail(400, { ...posted, entryError: 'add a name and a short description' as const });
+		if (!name) {
+			const why = !posted.project.trim()
+				? 'add a project name'
+				: posted.project.trim().length > 80
+					? 'that project name is too long. keep it under 80 characters.'
+					: "that project name has a character we can't keep";
+			return fail(400, { ...posted, entryError: why });
+		}
+		if (!story) {
+			const why = !storyText
+				? 'add a short description'
+				: `the description is ${storyText.length} characters. keep it under ${STORY_LIMIT}.`;
+			return fail(400, { ...posted, entryError: why });
+		}
 
 		const hackatime = await chosenProject(participant.email, posted.hackatime, submission?.hackatimeProject ?? existing.hackatimeProject);
 		if (!hackatime) return fail(400, { ...posted, entryError: 'pick one of your hackatime projects' as const });

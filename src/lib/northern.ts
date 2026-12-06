@@ -41,10 +41,27 @@ export function cleanProjectName(value: string): string | null {
 	return name;
 }
 
+/** Ship stories. 2000 was rejecting real writeups and showing one generic error. */
+export const STORY_LIMIT = 8000;
+
 export function cleanDescription(value: string): string | null {
 	const text = value.trim().replace(/\r\n/g, '\n');
-	if (text.length < 1 || text.length > 2000) return null;
+	if (text.length < 1 || text.length > STORY_LIMIT) return null;
 	return text;
+}
+
+/** The first problem, named. Empty string means the four fields are acceptable. */
+export function shipFieldError(input: { project: string; description: string; repo: string; demo: string }): string | null {
+	const name = input.project.trim().replace(/\s+/g, ' ');
+	if (!name) return 'add a project name';
+	if (name.length > 80) return 'that project name is too long. keep it under 80 characters.';
+	if (/[\u0000-\u001f]/.test(name)) return "that project name has a character we can't keep";
+	const story = input.description.trim().replace(/\r\n/g, '\n');
+	if (!story) return 'add what you built and learned';
+	if (story.length > STORY_LIMIT) return `the story is ${story.length} characters. keep it under ${STORY_LIMIT}.`;
+	if (!httpUrl(input.repo)) return "the github link doesn't look like a url";
+	if (!httpUrl(input.demo)) return "the playable url doesn't look like a url";
+	return null;
 }
 
 export function httpUrl(value: string): string | null {
