@@ -984,6 +984,26 @@ body:has(.hackathon) {
 	margin: 0 0 18px;
 }
 
+.hackathon .banner.ok {
+	background: var(--kiwi);
+	color: var(--ink);
+}
+
+.hackathon .hint {
+	font-family: var(--times);
+	font-size: 16px;
+	line-height: 1.35;
+	margin: 6px 0 0;
+}
+
+.hackathon .shot {
+	display: block;
+	width: min(100%, 420px);
+	height: auto;
+	margin: 0 0 12px;
+	border: 1.5px solid var(--ink);
+}
+
 .hackathon .formhead {
 	display: flex;
 	justify-content: space-between;
@@ -1061,7 +1081,7 @@ body:has(.hackathon) {
 
 .hackathon .f input::placeholder,
 .hackathon .f textarea::placeholder {
-	color: var(--ink);
+	color: rgba(7, 22, 10, 0.38);
 }
 
 .hackathon .f textarea {

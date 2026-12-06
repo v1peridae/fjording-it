@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { hackatimeLinkMessage } from '#lib/hackatime-link.ts';
 	import PublicNav from '../PublicNav.svelte';
 	import type { PageProps } from './$types';
 	import '../hackathon.css';
@@ -31,6 +32,14 @@
 	let projectName = $derived(posted?.project ?? data.submission?.projectName ?? data.project?.name ?? '');
 	let story = $derived(posted?.description ?? data.submission?.description ?? data.project?.description ?? '');
 	let locked = $derived(Boolean(data.submission?.locked));
+	let linkProblem = $derived(
+		hackatimeLinkMessage({
+			configured: true,
+			linked: data.connected || data.projectsFailed,
+			failed: data.projectsFailed,
+			projects: data.projects.length
+		})
+	);
 </script>
 
 <svelte:head>
@@ -88,6 +97,21 @@
 			</section>
 		{:else}
 			<form class="formcard paper" method="POST" action="?/entry" enctype="multipart/form-data">
+				<p class="hint">
+					{#if data.hoursUnknown}
+						couldn't check your challenge hours yet.
+					{:else if data.challengeHours}
+						{data.challengeHours} so far. {data.hoursHint}. hackatime's all-time total can be higher.
+					{/if}
+				</p>
+				{#if linkProblem}
+					<p class="banner strip torn">
+						{linkProblem}
+						{#if data.ticket}
+							<a href="/auth/hackatime?ticket={data.ticket}&from=details"> try again</a>
+						{/if}
+					</p>
+				{/if}
 				{#if posted?.entryError}<p class="banner strip torn">{posted.entryError}</p>{/if}
 				{#if locked}<p class="banner strip torn">{data.submission?.lockReason}</p>{/if}
 				<fieldset disabled={locked}>
@@ -117,7 +141,7 @@
 								{#each projects as project (project.name)}
 									<label class="opt" class:sel={choice === project.name}>
 										<input type="radio" name="hackatime" value={project.name} checked={choice === project.name} onclick={() => (picked = project.name)} />
-										{project.name}{#if project.hours !== 'your project'} · {project.hours}{/if}
+										{project.name}{#if project.hours !== 'your project'} · {project.hours} all time{/if}
 									</label>
 								{/each}
 								{#if projects.length === 0}

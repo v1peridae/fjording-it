@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { hackatimeLinkMessage } from '#lib/hackatime-link.ts';
 	import { allHackatimeProjects } from '#lib/hackatime-projects.ts';
 	import PublicNav from '../PublicNav.svelte';
 	import type { PageProps } from './$types';
@@ -12,6 +13,14 @@
 		allHackatimeProjects(data.projects).filter((project) => project.name.toLowerCase().includes(needle))
 	);
 	let choice = $derived(picked || form?.hackatime || projects[0]?.name || '');
+	let linkProblem = $derived(
+		hackatimeLinkMessage({
+			configured: data.configured,
+			linked: data.connected || data.projectsFailed,
+			failed: data.projectsFailed,
+			projects: data.projects.length
+		})
+	);
 </script>
 
 <svelte:head>
@@ -44,7 +53,16 @@
 	</header>
 	<main class="wrap formwrap">
 		<form class="formcard paper" method="POST">
+			{#if data.notice}<p class="banner strip torn">{data.notice}</p>{/if}
 			{#if form?.error}<p class="banner strip torn">{form.error}</p>{/if}
+			{#if linkProblem}
+				<p class="banner strip torn">
+					{linkProblem}
+					{#if data.ticket}
+						<a href="/auth/hackatime?ticket={data.ticket}&from=start"> try again</a>
+					{/if}
+				</p>
+			{/if}
 			<div class="fields">
 				<div class="f">
 					<label for="pn">project name</label>
@@ -82,7 +100,7 @@
 						{#each projects as project (project.name)}
 							<label class="opt" class:sel={choice === project.name}>
 								<input type="radio" name="hackatime" value={project.name} checked={choice === project.name} required onclick={() => (picked = project.name)} />
-								{project.name} · {project.hours}
+								{project.name} · {project.hours} all time
 							</label>
 						{/each}
 					</div>

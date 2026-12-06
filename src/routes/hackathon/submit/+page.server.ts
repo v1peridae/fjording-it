@@ -24,7 +24,7 @@ import { runSubmissionChecks } from '#lib/server/run-checks.ts';
 import { sniffImage } from '#lib/northern.ts';
 import { CHALLENGE_SPAN } from '#lib/hackathon.ts';
 import { lockReason } from '#lib/participant-edit.ts';
-import { canSubmit, cleanDescription, cleanProjectName, hoursEligible, httpUrl, presubmitTester, submitPhase } from '#lib/northern.ts';
+import { canSubmit, cleanDescription, cleanProjectName, hoursEligible, httpUrl, presubmitTester, shipFieldError, STORY_LIMIT, submitPhase } from '#lib/northern.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const prerender = false;
@@ -76,11 +76,16 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 		}
 	}
 	if (participant && owned && databaseConfigured()) {
-		await refreshPerson(await appDatabase(), {
-			participantId: participant.id,
-			email: participant.email,
-			hackatimeProject: owned.hackatimeProject
-		}).catch(() => 'failed' as const);
+		await refreshPerson(
+			await appDatabase(),
+			{
+				participantId: participant.id,
+				email: participant.email,
+				hackatimeProject: owned.hackatimeProject
+			},
+			new Date(),
+			true
+		).catch(() => 'failed' as const);
 		const seconds = await codingSecondsInWindow(await appDatabase(), participant.id).catch(() => null);
 		const line = hoursLine(seconds, phase === 'early');
 		tracker = { ...line, eligible: !line.unknown && hoursEligible(seconds ?? 0, tester) };
@@ -116,6 +121,16 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 		notice,
 		shipped,
 		draft,
+		saved: mine
+			? {
+					project: mine.projectName,
+					description: mine.description,
+					repo: mine.repoUrl,
+					demo: mine.demoUrl,
+					hasScreenshot: mine.hasScreenshot
+				}
+			: null,
+		storyLimit: STORY_LIMIT,
 		shippedAlready: Boolean(mine),
 		entryLocked: mine ? lockReason(mine.stage, mine.status) : null
 	};
@@ -127,7 +142,7 @@ function signinNotice(flag: string | null): string | null {
 }
 
 function hackatimeNotice(flag: string | null, configured: boolean): string | null {
-	if (flag === 'failed') return "hackatime didn't connect. try again.";
+	if (flag === 'failed') return "hackatime didn't connect. try the link again.";
 	if (flag === 'unconfigured' || (flag === 'connected' && !configured)) return 'Hackatime not connected yet';
 	return null;
 }
@@ -139,7 +154,7 @@ export const actions: Actions = {
 		const data = await request.formData();
 		await saveSubmissionDraft(await appDatabase(), participant.id, {
 			project: String(data.get('project') ?? '').slice(0, 200),
-			description: String(data.get('description') ?? '').slice(0, 4000),
+			description: String(data.get('description') ?? '').slice(0, STORY_LIMIT),
 			repo: String(data.get('repo') ?? '').slice(0, 300),
 			demo: String(data.get('demo') ?? '').slice(0, 300)
 		});
@@ -164,12 +179,14 @@ export const actions: Actions = {
 			return fail(403, { ...values, error: phase === 'closed' ? "that's a wrap" : CHALLENGE_SPAN });
 		}
 
+		const fieldError = shipFieldError({ project, description, repo, demo });
+		if (fieldError) return fail(400, { ...values, error: fieldError });
 		const name = cleanProjectName(project);
 		const story = cleanDescription(description);
 		const repoUrl = httpUrl(repo);
 		const demoUrl = httpUrl(demo);
 		if (!name || !story || !repoUrl || !demoUrl) {
-			return fail(400, { ...values, error: 'check the name, the story, and both links' });
+			return fail(400, { ...values, error: fieldError ?? 'check the name, the story, and both links' });
 		}
 
 		const owned = await participantProject(await appDatabase(), participant.id);

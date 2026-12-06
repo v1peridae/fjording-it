@@ -18,7 +18,10 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 	if (!participant) redirect(303, '/hackathon/auth/login?from=/hackathon/start');
 	if (databaseConfigured()) {
 		const existing = await participantProject(await appDatabase(), participant.id).catch(() => null);
-		if (existing) redirect(303, '/hackathon/details');
+		if (existing) {
+			const failed = url.searchParams.get('hackatime') === 'failed' ? '?hackatime=failed' : '';
+			redirect(303, `/hackathon/details${failed}`);
+		}
 	}
 	const configured = Boolean(hackatimeCredentials({
 		HACKATIME_CLIENT_ID: privateEnv('HACKATIME_CLIENT_ID'),
@@ -31,7 +34,7 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 		const live = await liveProjects(participant.email).catch(() => null);
 		connected = Boolean(live?.linked && !live.failed);
 		projects = live?.projects ?? [];
-		projectsFailed = Boolean(live?.failed);
+		projectsFailed = live == null || Boolean(live.failed);
 	}
 	const sessionSecret = privateEnv('ADMIN_SESSION_SECRET');
 	const ticket =
@@ -44,7 +47,8 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 		connected,
 		projects,
 		projectsFailed,
-		ticket
+		ticket,
+		notice: url.searchParams.get('hackatime') === 'failed' ? "hackatime didn't connect. try the link again." : null
 	};
 };
 

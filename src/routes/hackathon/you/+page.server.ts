@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { timeUntilDeadline } from '#lib/hackathon.ts';
+import { CHALLENGE_HOURS_HINT, timeUntilDeadline } from '#lib/hackathon.ts';
 import { displayName } from '#lib/participant-identity.ts';
 import { formatHours } from '#lib/server/hackatime.ts';
 import { appDatabase, databaseConfigured } from '#lib/server/app-db.ts';
@@ -28,11 +28,16 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 		const project = await participantProject(db, participant.id).catch(() => null);
 		linked = Boolean(project);
 		if (project) {
-			await refreshPerson(db, {
-				participantId: participant.id,
-				email: participant.email,
-				hackatimeProject: project.hackatimeProject
-			}).catch(() => 'failed' as const);
+			await refreshPerson(
+				db,
+				{
+					participantId: participant.id,
+					email: participant.email,
+					hackatimeProject: project.hackatimeProject
+				},
+				new Date(),
+				true
+			).catch(() => 'failed' as const);
 			const seconds = await codingSecondsInWindow(db, participant.id).catch(() => null);
 			if (seconds == null) hoursUnknown = true;
 			else hours = formatHours(seconds);
@@ -46,6 +51,7 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 		hours,
 		hoursUnknown,
 		linked,
+		hoursHint: CHALLENGE_HOURS_HINT,
 		now: Date.now(),
 		initial: timeUntilDeadline(new Date())
 	};

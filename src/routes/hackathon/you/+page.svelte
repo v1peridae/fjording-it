@@ -62,6 +62,7 @@
 				<p class="v">couldn't check your hours yet</p>
 			{:else}
 				<p class="v">{data.hours} so far</p>
+				<p class="hint">{data.hoursHint}</p>
 			{/if}
 			<p class="next">
 				{#if data.linked}
@@ -97,5 +98,11 @@
 
 	.you-card .next a {
 		color: inherit;
+	}
+
+	.you-card .hint {
+		margin: 2px 0 0;
+		font-family: var(--times);
+		font-size: 16px;
 	}
 </style>

@@ -1,4 +1,4 @@
-import { challengeDayKeys, etDayKey, secondsOnDay, spansFromPayload } from '../coding-days.ts';
+import { challengeDayKeys, etDayKey, secondsOnDay, spanQueryEnd, spansFromPayload } from '../coding-days.ts';
 import type { Sql } from './db.ts';
 import { HACKATIME_API } from './hackatime.ts';
 import { codingFetchedAt, linkedProjects, readHackatimeConnection, saveCodingDays } from './northern-store.ts';
@@ -21,12 +21,13 @@ export async function refreshCodingDays(db: Sql, now = new Date()): Promise<{ ch
 export async function refreshPerson(
 	db: Sql,
 	person: { participantId: number; email: string; hackatimeProject: string },
-	now = new Date()
+	now = new Date(),
+	force = false
 ): Promise<'fresh' | 'checked' | 'failed'> {
 	const fetched = await codingFetchedAt(db, person.participantId);
-	if (fetched != null && now.getTime() - fetched < FRESH_MS) return 'fresh';
+	if (!force && fetched != null && now.getTime() - fetched < FRESH_MS) return 'fresh';
 	const days = daysToStore(etDayKey(now));
-	const spans = await fetchSpans(db, person.email, person.hackatimeProject, days[0], days[days.length - 1]);
+	const spans = await fetchSpans(db, person.email, person.hackatimeProject, days[0], spanQueryEnd(days[days.length - 1]));
 	if (!spans) return 'failed';
 	await saveCodingDays(
 		db,
