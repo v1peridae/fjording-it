@@ -71,7 +71,7 @@
 			<div class="row">
 				<div class="when strip torn">
 					<span class="k">live now</span>
-					<b>ends dec 6</b>
+					<b>ends dec 14</b>
 					<span class="close">{CHALLENGE_CLOSES}</span>
 				</div>
 				<div class="ticket paper" aria-live="polite">

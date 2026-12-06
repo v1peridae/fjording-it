@@ -40,11 +40,11 @@ test('the hackathon page is open to signed-out visitors', () => {
 	assert.equal(hackathonAllowed('denied'), true);
 });
 
-test('countdown runs to kickoff, then to 11:59pm ET on dec 6', () => {
+test('countdown runs to kickoff, then to 12:00am ET on dec 14', () => {
 	const start = hackathonKickoff();
 	const end = hackathonDeadline();
 	assert.equal(start.toISOString(), '2026-11-27T02:00:00.000Z');
-	assert.equal(end.toISOString(), '2026-12-07T04:59:00.000Z');
+	assert.equal(end.toISOString(), '2026-12-14T05:00:00.000Z');
 
 	const before = countdownAt(new Date('2026-11-25T05:00:00.000Z'), start, end);
 	assert.equal(before.phase, 'until-start');
@@ -64,6 +64,9 @@ test('countdown runs to kickoff, then to 11:59pm ET on dec 6', () => {
 	const beforeKickoff = timeUntilDeadline(new Date('2026-11-26T05:00:00.000Z'));
 	assert.equal(beforeKickoff.phase, 'until-end');
 	assert.equal(beforeKickoff.label, 'time left');
+	const afterOldEnd = timeUntilDeadline(new Date('2026-12-07T05:00:00.000Z'));
+	assert.equal(afterOldEnd.phase, 'until-end');
+	assert.equal(afterOldEnd.label, 'time left');
 	assert.equal(timeUntilDeadline(end).phase, 'done');
 });
 

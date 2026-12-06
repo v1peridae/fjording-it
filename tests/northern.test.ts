@@ -202,6 +202,10 @@ test('the migration creates tables and does not remove them', () => {
 	assert.match(opened, /2026-11-27T02:00:00Z/);
 	assert.doesNotMatch(opened, /\bdelete\s+from\b/i);
 	assertCreateOnly('007_challenge_start.sql', opened);
+	const extended = readFileSync(new URL('../migrations/009_challenge_end.sql', import.meta.url), 'utf8');
+	assert.match(extended, /2026-12-14T05:00:00Z/);
+	assert.doesNotMatch(extended, /\bdelete\s+from\b/i);
+	assertCreateOnly('009_challenge_end.sql', extended);
 	assert.equal(northernIsPublic('true'), true);
 	assert.equal(northernIsPublic('false'), true);
 	assert.equal(northernIsPublic(undefined), true);
@@ -286,6 +290,9 @@ test('presubmit testers can submit before kickoff; a normal participant cannot',
 	assert.equal(submitPhase(before), 'early');
 	assert.equal(hackathonKickoff().toISOString(), '2026-11-27T02:00:00.000Z');
 	assert.equal(submitPhase(new Date('2026-11-27T02:00:00.000Z')), 'open');
+	assert.equal(submitPhase(new Date('2026-12-07T05:00:00.000Z')), 'open');
+	assert.equal(submitPhase(new Date('2026-12-14T04:59:00.000Z')), 'open');
+	assert.equal(submitPhase(new Date('2026-12-14T05:00:00.000Z')), 'closed');
 	assert.equal(canSubmit('early', presubmitTester('JohnathanMcphilbin2@gmail.com', list)), true);
 	assert.equal(canSubmit('early', presubmitTester('someone@hackclub.com', list)), false);
 	assert.equal(canSubmit('early', presubmitTester('someone@hackclub.com', '')), false);
