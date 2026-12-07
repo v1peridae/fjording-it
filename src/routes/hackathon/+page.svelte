@@ -68,6 +68,9 @@
 			</div>
 			<div class="mark"><h1>fjording it</h1><span class="hc">hack club</span></div>
 			<div><span class="subline strip torn">The Northern Challenge</span></div>
+			<p class="pitch strip torn">
+				ship a project with 5+ hours to get a cap, and the 5 best projects get a $300 flight stipend to fjord it if eligible.
+			</p>
 			<div class="row">
 				<div class="when strip torn">
 					<span class="k">live now</span>
