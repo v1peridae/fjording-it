@@ -1,0 +1,189 @@
+import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { DATABASE_PATH } from '$app/env/private';
+
+const MIGRATIONS = [
+	`
+	CREATE TABLE users (
+		id INTEGER PRIMARY KEY,
+		hca_id TEXT UNIQUE,
+		username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+		email TEXT NOT NULL,
+		first_name TEXT NOT NULL DEFAULT '',
+		last_name TEXT NOT NULL DEFAULT '',
+		slack_id TEXT,
+		github_username TEXT,
+		birthday TEXT,
+		verification_status TEXT,
+		ysws_eligible INTEGER,
+		address TEXT,
+		is_admin INTEGER NOT NULL DEFAULT 0,
+		swan_skin TEXT,
+		swan_open INTEGER NOT NULL DEFAULT 1,
+		visiting_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+		created_at TEXT NOT NULL DEFAULT (datetime('now'))
+	);
+
+	CREATE TABLE sessions (
+		id TEXT PRIMARY KEY,
+		user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		expires_at INTEGER NOT NULL
+	);
+
+	CREATE TABLE projects (
+		id INTEGER PRIMARY KEY,
+		user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		title TEXT NOT NULL,
+		description TEXT NOT NULL DEFAULT '',
+		banner TEXT,
+		hackatime_projects TEXT NOT NULL DEFAULT '[]',
+		repo_url TEXT,
+		demo_url TEXT,
+		created_at TEXT NOT NULL DEFAULT (datetime('now'))
+	);
+	CREATE INDEX projects_user ON projects(user_id);
+
+	CREATE TABLE stitches (
+		id INTEGER PRIMARY KEY,
+		project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+		kind TEXT NOT NULL CHECK (kind IN ('journal', 'art')),
+		title TEXT NOT NULL,
+		body TEXT NOT NULL DEFAULT '',
+		hours REAL NOT NULL DEFAULT 0,
+		lapse_url TEXT,
+		created_at TEXT NOT NULL DEFAULT (datetime('now'))
+	);
+	CREATE INDEX stitches_project ON stitches(project_id);
+
+	CREATE TABLE ships (
+		id INTEGER PRIMARY KEY,
+		project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+		user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'changes', 'rejected')),
+		code_hours REAL NOT NULL,
+		art_hours REAL NOT NULL,
+		approved_hours REAL,
+		hackatime_projects TEXT NOT NULL,
+		github_username TEXT NOT NULL,
+		repo_url TEXT NOT NULL,
+		demo_url TEXT NOT NULL,
+		quest TEXT,
+		first_name TEXT NOT NULL,
+		last_name TEXT NOT NULL,
+		email TEXT NOT NULL,
+		birthday TEXT NOT NULL,
+		address TEXT NOT NULL,
+		feedback TEXT,
+		reviewer_id INTEGER REFERENCES users(id),
+		created_at TEXT NOT NULL DEFAULT (datetime('now')),
+		reviewed_at TEXT
+	);
+	CREATE INDEX ships_project ON ships(project_id);
+	CREATE INDEX ships_status ON ships(status);
+
+	CREATE TABLE shop_items (
+		id INTEGER PRIMARY KEY,
+		kind TEXT NOT NULL CHECK (kind IN ('prize', 'swan')),
+		name TEXT NOT NULL,
+		description TEXT NOT NULL DEFAULT '',
+		price INTEGER NOT NULL,
+		image TEXT,
+		skin TEXT,
+		stock INTEGER,
+		active INTEGER NOT NULL DEFAULT 1,
+		sort INTEGER NOT NULL DEFAULT 0
+	);
+
+	CREATE TABLE orders (
+		id INTEGER PRIMARY KEY,
+		user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		item_id INTEGER NOT NULL REFERENCES shop_items(id),
+		price INTEGER NOT NULL,
+		status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'fulfilled', 'refunded')),
+		created_at TEXT NOT NULL DEFAULT (datetime('now'))
+	);
+	CREATE INDEX orders_user ON orders(user_id);
+
+	CREATE TABLE swan_guests (
+		owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		guest_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		blocked INTEGER NOT NULL DEFAULT 0,
+		PRIMARY KEY (owner_id, guest_id)
+	);
+
+	INSERT INTO shop_items (kind, name, description, price, skin, sort) VALUES
+		('swan', 'Black swan', 'Mysterious. Brooding. Excellent at code review.', 40, 'black', 1),
+		('swan', 'Golden swan', 'Shines brighter than your terminal theme.', 120, 'gold', 2),
+		('swan', 'Aurora swan', 'Glows like the northern lights over the fjord.', 200, 'aurora', 3),
+		('swan', 'Ghost swan', 'Was it ever really there? Only the heartbeats know.', 80, 'ghost', 4);
+
+	INSERT INTO shop_items (kind, name, description, price, sort) VALUES
+		('prize', 'Fjording sticker sheet', 'Swans, fjords and cross-stitches for your laptop lid.', 30, 1),
+		('prize', 'Wool socks', 'Proper Norwegian knit socks. Your feet will thank you in April.', 150, 2),
+		('prize', 'Travel stipend: $10', 'Put $10 toward getting yourself to the fjord.', 100, 3),
+		('prize', 'Raspberry Pi 5', 'A tiny computer for your next project.', 800, 4),
+		('prize', 'Hack Club hoodie', 'Cosy and official. Wear it on the boat.', 600, 5);
+	`,
+	`
+	ALTER TABLE projects ADD COLUMN hardware INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE ships ADD COLUMN hardware INTEGER NOT NULL DEFAULT 0;
+	`
+];
+
+function open() {
+	mkdirSync(dirname(DATABASE_PATH), { recursive: true });
+	const db = new DatabaseSync(DATABASE_PATH);
+	db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
+
+	const { user_version } = db.prepare('PRAGMA user_version').get() as { user_version: number };
+	for (let v = user_version; v < MIGRATIONS.length; v++) {
+		db.exec('BEGIN');
+		try {
+			db.exec(MIGRATIONS[v]);
+			db.exec(`PRAGMA user_version = ${v + 1}`);
+			db.exec('COMMIT');
+		} catch (err) {
+			db.exec('ROLLBACK');
+			throw err;
+		}
+	}
+	return db;
+}
+
+let instance: DatabaseSync | undefined;
+
+export function db() {
+	return (instance ??= open());
+}
+
+export function one<T>(sql: string, ...params: SQLInputValue[]) {
+	return db()
+		.prepare(sql)
+		.get(...params) as T | undefined;
+}
+
+export function all<T>(sql: string, ...params: SQLInputValue[]) {
+	return db()
+		.prepare(sql)
+		.all(...params) as T[];
+}
+
+export function run(sql: string, ...params: SQLInputValue[]) {
+	return db()
+		.prepare(sql)
+		.run(...params);
+}
+
+export function tx<T>(fn: () => T): T {
+	const d = db();
+	d.exec('BEGIN IMMEDIATE');
+	try {
+		const result = fn();
+		d.exec('COMMIT');
+		return result;
+	} catch (err) {
+		d.exec('ROLLBACK');
+		throw err;
+	}
+}

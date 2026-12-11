@@ -1,0 +1,297 @@
+<script lang="ts">
+	import { invalidateAll } from '$app/navigation';
+	import Popover from './Popover.svelte';
+	import Swan from './Swan.svelte';
+	import Checkbox from './Checkbox.svelte';
+	import SearchPill from './SearchPill.svelte';
+	import StitchIcon from './StitchIcon.svelte';
+	import { skinClass } from '#lib/skins.js';
+	import type { Swan as SwanT } from '#lib/types.js';
+	import type { Snippet } from 'svelte';
+
+	type Guest = { id: number; username: string; name: string };
+	type Item = { id: number; name: string; description: string; price: number; skin: string | null };
+
+	type Props = {
+		swans: SwanT[];
+		away: string | null;
+		balance: number;
+		items: Item[];
+		owned: string[];
+		skin: string | null;
+		open: boolean;
+		permitted: Guest[];
+		blocked: Guest[];
+	};
+
+	let { swans, away, balance, items, owned, skin, open, permitted, blocked }: Props = $props();
+
+	let busy = $state(false);
+	let message = $state('');
+
+	async function act(body: Record<string, unknown>) {
+		busy = true;
+		message = '';
+		try {
+			const res = await fetch('/api/swan', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(body)
+			});
+			if (!res.ok) {
+				message = (await res.json().catch(() => null))?.message ?? 'something went wrong';
+				return false;
+			}
+			await invalidateAll();
+			return true;
+		} finally {
+			busy = false;
+		}
+	}
+
+	async function search(q: string): Promise<Guest[]> {
+		if (q.trim().replace(/^@/, '').length < 2) return [];
+		const res = await fetch(`/api/swan?q=${encodeURIComponent(q)}`);
+		return res.ok ? res.json() : [];
+	}
+
+	const TABS = ['shop', 'owned'] as const;
+	let tab = $state<(typeof TABS)[number]>('shop');
+	let shopQuery = $state('');
+	let selected = $state<Item | null>(null);
+	const ownedItems = $derived(items.filter((i) => i.skin && owned.includes(i.skin)));
+	const shown = $derived(
+		(tab === 'shop' ? items.filter((i) => !i.skin || !owned.includes(i.skin)) : ownedItems).filter((i) =>
+			i.name.toLowerCase().includes(shopQuery.trim().toLowerCase())
+		)
+	);
+
+	let visitQuery = $state('');
+	let visitResults = $state<Guest[]>([]);
+
+	let settingsOpen = $state(false);
+	let keep = $state(new Set<number>());
+	let pending = $state<(Guest & { blocked: boolean })[]>([]);
+	let guestQuery = $state('');
+	let guestResults = $state<Guest[]>([]);
+
+	function resetSettings() {
+		settingsOpen = open;
+		keep = new Set([...permitted, ...blocked].map((g) => g.id));
+		pending = [];
+		guestQuery = '';
+		guestResults = [];
+		message = '';
+	}
+
+	const toggle = (id: number) => {
+		const next = new Set(keep);
+		if (next.has(id)) next.delete(id);
+		else next.add(id);
+		keep = next;
+	};
+
+	function addGuest(guest: Guest, isBlocked: boolean) {
+		pending = [...pending.filter((g) => g.id !== guest.id), { ...guest, blocked: isBlocked }];
+		keep = new Set([...keep, guest.id]);
+		guestQuery = '';
+		guestResults = [];
+	}
+
+	const known = $derived(new Set([...permitted, ...blocked, ...pending].map((g) => g.id)));
+	const listPermitted = $derived([...permitted.filter((g) => !pending.some((p) => p.id === g.id)), ...pending.filter((g) => !g.blocked)]);
+	const listBlocked = $derived([...blocked.filter((g) => !pending.some((p) => p.id === g.id)), ...pending.filter((g) => g.blocked)]);
+
+	const visitors = $derived(swans.filter((s) => !s.me));
+	const mine = $derived(swans.find((s) => s.me));
+</script>
+
+{#snippet panel(title: string, width: string, body: Snippet)}
+	<div class="flex flex-col gap-2 rounded-lg border border-fog bg-mist px-5 py-4 font-averia shadow-lg {width}">
+		{#if title}<p class="wavy text-[18px] leading-[1.4] font-bold">{title}</p>{/if}
+		{@render body()}
+		{#if message}<p class="text-[14px] text-rust">{message}</p>{/if}
+	</div>
+{/snippet}
+
+<footer
+	class="relative mt-auto h-[200px] w-full shrink-0 overflow-x-clip bg-[url(/pond/pond.webp)] bg-size-[100%_204.8px] bg-position-[0_29.2px] bg-no-repeat"
+>
+	{#if visitors.length}
+		<div class="absolute top-[10px] left-[4%] h-[150px] w-[44%] [container-type:inline-size]">
+			{#each visitors as swan, i (swan.username)}
+				<div class="absolute inset-0" style:translate="0 {i * 7}px" style:scale="{0.62 - (i % 3) * 0.05}" style:transform-origin="bottom center">
+					<Swan skin={swan.skin} label="@{swan.username}'s swan is visiting" duration={34 + i * 9} delay={-i * 13} />
+				</div>
+			{/each}
+		</div>
+	{/if}
+	{#if mine}
+		<div class="absolute -top-[45px] left-[38%] h-[203px] w-[62%] [container-type:inline-size] md:left-1/2 md:w-[min(581px,50%)]">
+			<Swan skin={mine.skin} label="your swan" />
+		</div>
+	{/if}
+
+	<div class="absolute inset-x-0 bottom-0 flex items-center justify-between px-3 pb-8 md:px-[60px]">
+		<div class="flex items-center gap-2.5 p-2.5">
+			<Popover label="Swan shop" icon="swan" onopen={() => ((selected = null), (message = ''))}>
+				{#snippet children()}
+					{#snippet body()}
+						<div class="flex justify-between text-[18px] leading-[1.4] font-bold">
+							{#each TABS as t (t)}
+								<button
+									class={['cursor-pointer capitalize', tab === t ? 'wavy' : 'text-slate']}
+									onclick={() => ((tab = t), (selected = null))}>{t}</button
+								>
+							{/each}
+						</div>
+						<SearchPill bind:value={shopQuery} placeholder="Search swans..." />
+						<div class="flex flex-wrap gap-2">
+							{#if tab === 'owned'}
+								{@render shopItem({ id: 0, name: 'Plain swan', description: 'The classic. Always yours.', price: 0, skin: null })}
+							{/if}
+							{#each shown as item (item.id)}
+								{@render shopItem(item)}
+							{:else}
+								{#if tab === 'shop'}<p class="text-[14px] text-slate italic">You own every swan. Show-off.</p>{/if}
+							{/each}
+						</div>
+						{#if tab === 'shop' && selected}
+							<button
+								disabled={busy || balance < selected.price}
+								class="cursor-pointer rounded-lg bg-sea text-white hover:bg-slate p-2 text-[16px] disabled:cursor-not-allowed disabled:opacity-50"
+								onclick={async () => {
+									if (selected && (await act({ action: 'buy', item: selected.id }))) {
+										selected = null;
+										tab = 'owned';
+									}
+								}}
+							>
+								{#if balance < selected.price}Needs {selected.price - balance} more threads{:else}Buy {selected.name} for <StitchIcon name="thread" em={0.8} class="align-[-0.05em]" /> {selected.price}{/if}
+							</button>
+						{/if}
+						<p class="text-[13px] text-slate">You have <StitchIcon name="thread" em={0.8} class="align-[-0.05em] text-ochre" /> {balance} threads</p>
+					{/snippet}
+					{@render panel('', 'w-[248px]', body)}
+				{/snippet}
+			</Popover>
+
+			<Popover label="Send your swan visiting" icon="house" onopen={() => ((message = ''), (visitQuery = ''), (visitResults = []))}>
+				{#snippet children({ close })}
+					{#snippet body()}
+						{#if away}
+							<p class="text-[16px] leading-tight">Your swan is paddling around <b>@{away}</b>'s pond.</p>
+							<button
+								disabled={busy}
+								class="cursor-pointer rounded-lg bg-sea text-white hover:bg-slate p-2 text-[16px] disabled:opacity-50"
+								onclick={async () => (await act({ action: 'home' })) && close()}>Call your swan home</button
+							>
+						{:else}
+							<p class="text-[16px] leading-tight text-stone">Send your swan to swim in a friend's pond.</p>
+						{/if}
+						<SearchPill
+							bind:value={visitQuery}
+							placeholder="Search by username..."
+							oninput={async () => (visitResults = await search(visitQuery))}
+						/>
+						{#each visitResults as guest (guest.id)}
+							<button
+								class="flex cursor-pointer flex-col items-start rounded-lg bg-white px-3 py-2 text-left hover:bg-fog/40"
+								disabled={busy}
+								onclick={async () => (await act({ action: 'visit', username: guest.username })) && close()}
+							>
+								<span class="text-[16px]">{guest.name || guest.username}</span>
+								<span class="text-[14px] text-stone">@{guest.username}</span>
+							</button>
+						{/each}
+					{/snippet}
+					{@render panel('Go visiting', 'w-[300px]', body)}
+				{/snippet}
+			</Popover>
+		</div>
+
+		<Popover label="Visitation settings" icon="lock" size={40} align="right" onopen={resetSettings}>
+			{#snippet children({ close })}
+				{#snippet body()}
+					<SearchPill
+						bind:value={guestQuery}
+						placeholder="Search by username..."
+						oninput={async () => (guestResults = (await search(guestQuery)).filter((g) => !known.has(g.id)))}
+					/>
+					{#each guestResults as guest (guest.id)}
+						<div class="flex items-center gap-2 rounded-lg bg-white px-3 py-2">
+							<span class="min-w-0 flex-1 truncate text-[15px]">@{guest.username}</span>
+							<button class="cursor-pointer text-[14px] underline" onclick={() => addGuest(guest, false)}>permit</button>
+							<button class="cursor-pointer text-[14px] underline" onclick={() => addGuest(guest, true)}>block</button>
+						</div>
+					{/each}
+					<div class="rounded-lg bg-white p-3">
+						<Checkbox
+							bind:checked={settingsOpen}
+							label="Allow other users to send you their swans?"
+							description="Checking this box will allow visitors who aren't whitelisted. Any guests who visit will automatically be added to the 'permitted guests' section unless explicitly removed."
+						/>
+					</div>
+					<div class="flex flex-col gap-1">
+						<p class="text-[16px] leading-[1.4] font-bold italic">Permitted guests</p>
+						{#each listPermitted as guest (guest.id)}
+							<Checkbox checked={keep.has(guest.id)} onchange={() => toggle(guest.id)} label={guest.name || guest.username} description="@{guest.username}" />
+						{:else}
+							<p class="text-[14px] text-stone italic">Nobody yet.</p>
+						{/each}
+					</div>
+					<div class="flex flex-col gap-1">
+						<p class="text-[16px] leading-[1.4] font-bold italic">Blocked guests</p>
+						{#each listBlocked as guest (guest.id)}
+							<Checkbox minus checked={keep.has(guest.id)} onchange={() => toggle(guest.id)} label={guest.name || guest.username} description="@{guest.username}" />
+						{:else}
+							<p class="text-[14px] text-stone italic">Nobody blocked.</p>
+						{/each}
+					</div>
+					<button
+						disabled={busy}
+						class="cursor-pointer rounded-lg border border-sea bg-sea text-white hover:bg-slate p-2 text-[16px] disabled:opacity-50"
+						onclick={async () => {
+							const ok = await act({
+								action: 'settings',
+								open: settingsOpen,
+								keep: [...keep].filter((id) => !pending.some((p) => p.id === id)),
+								add: pending.filter((p) => keep.has(p.id)).map((p) => ({ id: p.id, blocked: p.blocked }))
+							});
+							if (ok) close();
+						}}>Save</button
+					>
+					<form method="POST" action="/auth/logout" class="text-center">
+						<button class="cursor-pointer text-[14px] text-stone underline">Sign out</button>
+					</form>
+				{/snippet}
+				{@render panel('Visitation Settings', 'w-[300px]', body)}
+			{/snippet}
+		</Popover>
+	</div>
+</footer>
+
+{#snippet shopItem(item: Item)}
+	{@const equipped = (item.skin ?? null) === skin}
+	<button
+		class={[
+			'flex w-[100px] cursor-pointer flex-col items-start overflow-hidden rounded-lg bg-white p-2 text-left outline-offset-2',
+			(tab === 'shop' ? selected?.id === item.id : equipped) && 'outline-2 outline-sea'
+		]}
+		disabled={busy}
+		onclick={() => {
+			if (tab === 'shop') selected = selected?.id === item.id ? null : item;
+			else if (!equipped) act({ action: 'equip', skin: item.skin });
+		}}
+	>
+		<span class="grid h-16 w-full place-items-center overflow-hidden rounded bg-linear-to-b from-glacier to-pale">
+			<img src="/pond/swan.webp" alt="" class="h-12 w-auto -scale-x-100 {skinClass(item.skin)}" />
+		</span>
+		<span class="text-[12px] leading-[1.4] font-bold">{item.name}</span>
+		<span class="text-[8px] leading-none italic">
+			{item.description}
+			<StitchIcon name="thread" em={0.8} class="align-[-0.05em] text-ochre" />
+			<span class="text-slate not-italic">{tab === 'owned' ? (equipped ? 'swimming now' : 'tap to wear') : `${item.price} threads`}</span>
+		</span>
+	</button>
+{/snippet}

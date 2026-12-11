@@ -1,4 +1,10 @@
 @import 'tailwindcss';
+@import '@fontsource/averia-serif-libre/300.css';
+@import '@fontsource/averia-serif-libre/300-italic.css';
+@import '@fontsource/averia-serif-libre/400.css';
+@import '@fontsource/averia-serif-libre/400-italic.css';
+@import '@fontsource/averia-serif-libre/700.css';
+@import '@fontsource/averia-serif-libre/700-italic.css';
 
 @theme {
 	--breakpoint-md: 51.3125rem;
@@ -7,10 +13,98 @@
 	--color-cream: #f9f3d5;
 	--color-rust: #8a2b1d;
 
+	--color-mist: #eef4f4;
+	--color-fog: #d5e4e7;
+	--color-pale: #a6c1ca;
+	--color-stone: #587683;
+	--color-slate: #375f74;
+	--color-charcoal: #1b394b;
+	--color-coal: #12283a;
+	--color-navy: #0a3474;
+	--color-sea: #2f7f8f;
+	--color-sky: #93bfd6;
+	--color-glacier: #c8e2e8;
+	--color-pine: #3f6149;
+	--color-moss: #93a68c;
+	--color-ochre: #8c6c2e;
+
 	--font-pirate: 'Noailles Pirate', serif;
 	--font-pirate-3d: 'Noailles Pirate 3D', serif;
 	--font-times: 'Noailles Times', serif;
 	--font-literatura: 'Literatura Past', serif;
+	--font-averia: 'Averia Serif Libre', serif;
+}
+
+@utility stitches {
+	border: 16px solid transparent;
+	border-image: url('/stitch/fjord-frame.png') 64 / 16px round;
+}
+
+@utility stitches-aurora {
+	border: 16px solid transparent;
+	border-image: url('/stitch/aurora-frame.png') 64 / 16px round;
+}
+
+@utility wavy {
+	text-decoration-line: underline;
+	text-decoration-style: wavy;
+	text-decoration-thickness: 12%;
+	text-decoration-skip-ink: none;
+	text-underline-position: from-font;
+	text-decoration-color: var(--color-sea);
+}
+
+@layer components {
+	.prose-stitch {
+		@apply text-[16px] leading-[1.25] font-light break-words;
+		& h1 { @apply mt-2 text-[26px] font-bold; }
+		& h2 { @apply mt-2 text-[22px] font-bold; }
+		& h3, & h4 { @apply mt-2 text-[18px] font-bold; }
+		& p { @apply my-1.5; }
+		& ul { @apply my-1.5 ms-6 list-disc; }
+		& ol { @apply my-1.5 ms-6 list-decimal; }
+		& a { @apply underline decoration-sea underline-offset-2; }
+		& code { @apply rounded bg-white/70 px-1 font-mono text-[14px]; }
+		& pre { @apply my-2 overflow-x-auto rounded-lg bg-white/70 p-3; }
+		& pre code { @apply bg-transparent p-0; }
+		& blockquote { @apply my-2 border-s-2 border-black/40 ps-3 italic; }
+		& img { @apply my-2 max-h-80 rounded-lg; }
+		& strong { @apply font-bold; }
+		& > :first-child { @apply mt-0; }
+		& > :last-child { @apply mb-0; }
+	}
+}
+
+@keyframes swim {
+	0% { translate: calc(100cqw - 100%) 0; scale: -1 1; }
+	46% { translate: 0 0; scale: -1 1; }
+	50% { translate: 0 0; scale: 1 1; }
+	96% { translate: calc(100cqw - 100%) 0; scale: 1 1; }
+	100% { translate: calc(100cqw - 100%) 0; scale: -1 1; }
+}
+
+@keyframes bob {
+	0%, 100% { transform: translateY(0) rotate(0deg); }
+	50% { transform: translateY(3px) rotate(-1deg); }
+}
+
+@keyframes aurora {
+	from { filter: sepia(0.6) saturate(3) hue-rotate(90deg) brightness(1.05); }
+	to { filter: sepia(0.6) saturate(3) hue-rotate(200deg) brightness(1.05); }
+}
+
+@utility swan-skin-black {
+	filter: brightness(0.28) contrast(1.4);
+}
+@utility swan-skin-gold {
+	filter: sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.02);
+}
+@utility swan-skin-aurora {
+	animation: aurora 6s ease-in-out infinite alternate;
+}
+@utility swan-skin-ghost {
+	opacity: 0.55;
+	filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.9));
 }
 
 @utility paper {

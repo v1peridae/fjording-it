@@ -14,6 +14,11 @@
 	<div
 		class="@container relative isolate m-auto flex w-full flex-col items-center px-5 py-14 before:absolute before:inset-y-0 before:inset-x-[1.1%] before:-z-1 before:opacity-90 before:paper md:aspect-[1000/720] md:w-[min(1000px,100%,max(680px,(100dvh_-_64px)*1000/720))] md:p-0"
 	>
+		<a
+			href={data.signedIn ? '/home' : '/auth/login'}
+			class="absolute top-4 right-6 font-literatura text-[14px] font-bold tracking-[0.03em] italic underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:top-[3.4cqw] md:right-[4.4cqw] md:text-[max(1.4cqw,12px)]"
+			>{data.signedIn ? 'your projects →' : 'sign in →'}</a
+		>
 		<div class="relative flex items-center md:mt-[5cqw] md:h-[13cqw]">
 			<h1
 				class="font-pirate-3d text-[16cqw] underline decoration-from-font [text-decoration-skip-ink:none] [text-underline-position:from-font] md:text-[9.2cqw]"

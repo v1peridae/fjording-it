@@ -81,12 +81,12 @@ function recount() {
 	return counting;
 }
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals }) => {
 	if (Date.now() - countedAt > 60_000) {
 		const pending = recount();
 		if (signups === null) await pending;
 	}
-	return { signups };
+	return { signups, signedIn: !!locals.user };
 };
 
 export const actions: Actions = {
