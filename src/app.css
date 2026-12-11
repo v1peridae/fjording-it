@@ -76,11 +76,8 @@
 }
 
 @keyframes swim {
-	0% { translate: calc(100cqw - 100%) 0; scale: -1 1; }
-	46% { translate: 0 0; scale: -1 1; }
-	50% { translate: 0 0; scale: 1 1; }
-	96% { translate: calc(100cqw - 100%) 0; scale: 1 1; }
-	100% { translate: calc(100cqw - 100%) 0; scale: -1 1; }
+	from { translate: -100% 0; }
+	to { translate: 100cqw 0; }
 }
 
 @keyframes bob {

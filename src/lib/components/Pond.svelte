@@ -118,16 +118,16 @@
 	class="relative mt-auto h-[200px] w-full shrink-0 overflow-x-clip bg-[url(/pond/pond.webp)] bg-size-[100%_204.8px] bg-position-[0_29.2px] bg-no-repeat"
 >
 	{#if visitors.length}
-		<div class="absolute top-[10px] left-[4%] h-[150px] w-[44%] [container-type:inline-size]">
+		<div class="absolute inset-x-0 top-[10px] h-[150px] [container-type:inline-size]">
 			{#each visitors as swan, i (swan.username)}
 				<div class="absolute inset-0" style:translate="0 {i * 7}px" style:scale="{0.62 - (i % 3) * 0.05}" style:transform-origin="bottom center">
-					<Swan skin={swan.skin} label="@{swan.username}'s swan is visiting" duration={34 + i * 9} delay={-i * 13} />
+					<Swan skin={swan.skin} label="@{swan.username}'s swan is visiting" duration={48 + i * 9} delay={-i * 17} />
 				</div>
 			{/each}
 		</div>
 	{/if}
 	{#if mine}
-		<div class="absolute -top-[45px] left-[38%] h-[203px] w-[62%] [container-type:inline-size] md:left-1/2 md:w-[min(581px,50%)]">
+		<div class="absolute inset-x-0 -top-[45px] h-[203px] [container-type:inline-size]">
 			<Swan skin={mine.skin} label="your swan" />
 		</div>
 	{/if}
