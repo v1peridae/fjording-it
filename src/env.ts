@@ -8,12 +8,15 @@ export const variables = defineEnvVars({
 	AIRTABLE_BASE_ID: {},
 	AIRTABLE_TABLE: {},
 
-	HCA_CLIENT_ID: {
+	HACKCLUB_AUTH_CLIENT_ID: {
 		schema: optional,
 		description:
 			'Hack Club Auth OAuth client id. Without it, only the dev login works (and only in dev).'
 	},
-	HCA_CLIENT_SECRET: { schema: optional, description: 'Hack Club Auth OAuth client secret' },
+	HACKCLUB_AUTH_CLIENT_SECRET: {
+		schema: optional,
+		description: 'Hack Club Auth OAuth client secret'
+	},
 	HCA_URL: { schema: withDefault('https://auth.hackclub.com') },
 	HCA_SCOPES: { schema: withDefault('basic_info address') },
 
@@ -26,7 +29,7 @@ export const variables = defineEnvVars({
 	DATABASE_PATH: { schema: withDefault('data/fjording.db') },
 	UPLOADS_DIR: { schema: withDefault('data/uploads') },
 
-	ADMINS: {
+	ADMIN_EMAILS: {
 		schema: (value) =>
 			(value ?? '')
 				.split(',')

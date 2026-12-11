@@ -1,14 +1,20 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
 import { dev } from '$app/env';
-import { ADMINS, HCA_CLIENT_ID, HCA_CLIENT_SECRET, HCA_SCOPES, HCA_URL } from '$app/env/private';
+import {
+	ADMIN_EMAILS,
+	HACKCLUB_AUTH_CLIENT_ID,
+	HACKCLUB_AUTH_CLIENT_SECRET,
+	HCA_SCOPES,
+	HCA_URL
+} from '$app/env/private';
 import { one, run, tx } from './db';
 import type { Address, User } from '#lib/types.js';
 
 const SESSION_COOKIE = 'fjord_session';
 const SESSION_DAYS = 30;
 
-export const hcaConfigured = Boolean(HCA_CLIENT_ID && HCA_CLIENT_SECRET);
+export const hcaConfigured = Boolean(HACKCLUB_AUTH_CLIENT_ID && HACKCLUB_AUTH_CLIENT_SECRET);
 export const devLoginAllowed = dev && !hcaConfigured;
 
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
@@ -53,7 +59,7 @@ export function endSession(cookies: Cookies) {
 
 export function authorizeUrl(origin: string, state: string) {
 	const url = new URL('/oauth/authorize', HCA_URL);
-	url.searchParams.set('client_id', HCA_CLIENT_ID!);
+	url.searchParams.set('client_id', HACKCLUB_AUTH_CLIENT_ID!);
 	url.searchParams.set('redirect_uri', `${origin}/auth/callback`);
 	url.searchParams.set('response_type', 'code');
 	url.searchParams.set('scope', HCA_SCOPES);
@@ -83,8 +89,8 @@ export async function fetchIdentity(origin: string, code: string): Promise<HcaId
 			grant_type: 'authorization_code',
 			code,
 			redirect_uri: `${origin}/auth/callback`,
-			client_id: HCA_CLIENT_ID!,
-			client_secret: HCA_CLIENT_SECRET!
+			client_id: HACKCLUB_AUTH_CLIENT_ID!,
+			client_secret: HACKCLUB_AUTH_CLIENT_SECRET!
 		})
 	});
 	if (!tokenRes.ok) throw new Error(`token ${tokenRes.status}: ${await tokenRes.text()}`);
@@ -124,7 +130,8 @@ function freeUsername(base: string) {
 
 function isAdmin(email: string, slackId?: string | null) {
 	return (
-		ADMINS.includes(email.toLowerCase()) || (!!slackId && ADMINS.includes(slackId.toLowerCase()))
+		ADMIN_EMAILS.includes(email.toLowerCase()) ||
+		(!!slackId && ADMIN_EMAILS.includes(slackId.toLowerCase()))
 	);
 }
 
