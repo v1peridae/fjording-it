@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { openSession, openSessionClaims, seal, sealSession, sessionHandle } from '../src/lib/server/admin-auth.ts';
 import {
+	CHALLENGE_CLOSES,
+	CHALLENGE_ENDS,
+	CHALLENGE_SPAN,
 	countdownAt,
 	hackathonAllowed,
 	hackathonDeadline,
@@ -40,11 +43,14 @@ test('the hackathon page is open to signed-out visitors', () => {
 	assert.equal(hackathonAllowed('denied'), true);
 });
 
-test('countdown runs to kickoff, then to 12:00am ET on dec 14', () => {
+test('countdown runs to kickoff, then to 12:00pm ET on dec 16', () => {
 	const start = hackathonKickoff();
 	const end = hackathonDeadline();
 	assert.equal(start.toISOString(), '2026-11-27T02:00:00.000Z');
-	assert.equal(end.toISOString(), '2026-12-14T05:00:00.000Z');
+	assert.equal(end.toISOString(), '2026-12-16T17:00:00.000Z');
+	assert.equal(CHALLENGE_ENDS, 'ends dec 16');
+	assert.equal(CHALLENGE_SPAN, 'live now, ends dec 16');
+	assert.equal(CHALLENGE_CLOSES, 'closes Wed Dec 16 at 12:00pm ET');
 
 	const before = countdownAt(new Date('2026-11-25T05:00:00.000Z'), start, end);
 	assert.equal(before.phase, 'until-start');
@@ -64,7 +70,7 @@ test('countdown runs to kickoff, then to 12:00am ET on dec 14', () => {
 	const beforeKickoff = timeUntilDeadline(new Date('2026-11-26T05:00:00.000Z'));
 	assert.equal(beforeKickoff.phase, 'until-end');
 	assert.equal(beforeKickoff.label, 'time left');
-	const afterOldEnd = timeUntilDeadline(new Date('2026-12-07T05:00:00.000Z'));
+	const afterOldEnd = timeUntilDeadline(new Date('2026-12-14T05:00:00.000Z'));
 	assert.equal(afterOldEnd.phase, 'until-end');
 	assert.equal(afterOldEnd.label, 'time left');
 	assert.equal(timeUntilDeadline(end).phase, 'done');

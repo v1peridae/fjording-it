@@ -62,6 +62,9 @@ test('real prior work, a copied repo, and overlapping hours are signals to look 
 	const hours = signals[2].lines.find((line) => line.label === 'hackatime total inside the event window');
 	assert.equal(hours?.value, '18000s');
 	assert.equal(hours?.state, 'clear');
+	const outside = signals[2].lines.find((line) => line.label === 'hours outside the event window');
+	assert.equal(outside?.state, 'clear');
+	assert.match(outside?.value ?? '', /still counted/);
 });
 
 test('a checked person with nothing earlier stays clear', () => {

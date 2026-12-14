@@ -59,9 +59,9 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 	try {
 		const db = await appDatabase();
 		await flagTesterSubmissions(db, privateEnv('PRESUBMIT_TESTER_EMAILS')).catch(() => undefined);
+		const refresh = await refreshCodingDays(db).catch(() => ({ checked: 0, failed: 0 }));
 		const home = await loadAdminHome(db);
 		const funnel = await loadParticipantFunnel(db);
-		const refresh = await refreshCodingDays(db).catch(() => ({ checked: 0, failed: 0 }));
 		const snap = await codingSnapshot(db, etDayKey(new Date()));
 		const dau = { ...codingWindow(snap.rows, etDayKey(new Date())), signups: snap.signups, onboarded: snap.onboarded, today: snap.today, refreshFailed: refresh.failed };
 		const rows = await reviewerStats(db, dateParam(from), dateParam(to) ? new Date(dateParam(to)!.getTime() + 86_400_000) : null);

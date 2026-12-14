@@ -177,16 +177,23 @@ export async function setChallengeChoice(db: Sql, participantId: number, choice:
 
 export async function saveParticipantProject(
 	db: Sql,
-	input: { participantId: number; name: string; description: string; hackatimeProject: string }
+	input: {
+		participantId: number;
+		name: string;
+		description: string;
+		hackatimeProject: string;
+		allTimeSeconds: number;
+	}
 ) {
 	await db.query(
-		`INSERT INTO participant_projects (participant_id, name, description, hackatime_project)
-		 VALUES ($1, $2, $3, $4)
+		`INSERT INTO participant_projects (participant_id, name, description, hackatime_project, all_time_seconds)
+		 VALUES ($1, $2, $3, $4, $5)
 		 ON CONFLICT (participant_id) DO UPDATE SET
 		   name = excluded.name,
 		   description = excluded.description,
-		   hackatime_project = excluded.hackatime_project`,
-		[input.participantId, input.name, input.description, input.hackatimeProject]
+		   hackatime_project = excluded.hackatime_project,
+		   all_time_seconds = excluded.all_time_seconds`,
+		[input.participantId, input.name, input.description, input.hackatimeProject, storedSeconds(input.allTimeSeconds)]
 	);
 	await setChallengeChoice(db, input.participantId, 'in');
 }
@@ -318,17 +325,11 @@ export async function codingSnapshot(db: Sql, today: string) {
 	};
 }
 
-/** People whose recorded challenge-window hours already add up to 5. */
+/** People whose linked Hackatime project is already at 5 hours, all time. */
 export async function peopleAtFiveHours(db: Sql): Promise<number> {
 	const { rows } = await db.query(
-		`SELECT count(*)::int AS n FROM (
-			SELECT participant_id
-			FROM coding_days
-			WHERE day BETWEEN $2::date AND $3::date
-			GROUP BY participant_id
-			HAVING sum(seconds) >= $1
-		) reached`,
-		[5 * 3600, WINDOW_START, WINDOW_END]
+		`SELECT count(*)::int AS n FROM participant_projects WHERE all_time_seconds >= $1`,
+		[5 * 3600]
 	);
 	return Number(rows[0]?.n ?? 0);
 }
@@ -373,15 +374,42 @@ export async function clearSubmissionDraft(db: Sql, participantId: number) {
 	await db.query(`DELETE FROM submission_drafts WHERE participant_id = $1`, [participantId]);
 }
 
-export async function codingSecondsInWindow(db: Sql, participantId: number): Promise<number | null> {
+export async function readAllTimeSeconds(db: Sql, participantId: number): Promise<number | null> {
 	const { rows } = await db.query(
-		`SELECT COALESCE(sum(seconds), 0)::int AS seconds, count(*)::int AS n
-		 FROM coding_days
-		 WHERE participant_id = $1 AND day BETWEEN $2::date AND $3::date`,
-		[participantId, WINDOW_START, WINDOW_END]
+		`SELECT all_time_seconds FROM participant_projects WHERE participant_id = $1`,
+		[participantId]
 	);
-	if (!rows[0] || Number(rows[0].n) === 0) return null;
-	return Number(rows[0].seconds);
+	const value = rows[0]?.all_time_seconds;
+	if (value == null) return null;
+	const seconds = Number(value);
+	return Number.isFinite(seconds) ? seconds : null;
+}
+
+function storedSeconds(seconds: number): number {
+	return Math.max(0, Math.round(seconds));
+}
+
+/** Remember the all-time total and copy it onto this person's northern submission. */
+export async function saveCountedSeconds(
+	db: Sql,
+	input: { participantId: number; email: string; project: string; seconds: number }
+) {
+	const seconds = storedSeconds(input.seconds);
+	await db.query(
+		`UPDATE participant_projects SET all_time_seconds = $3
+		 WHERE participant_id = $1 AND hackatime_project = $2`,
+		[input.participantId, input.project, seconds]
+	);
+	await db.query(
+		`UPDATE submissions SET hackatime_seconds = $4
+		 WHERE challenge = $5 AND hackatime_project = $2
+		   AND (participant_id = $1 OR (participant_id IS NULL AND lower(email) = lower($3)))`,
+		[input.participantId, input.project, input.email, seconds, NORTHERN_SLUG]
+	);
+}
+
+export async function saveSubmissionHackatimeSeconds(db: Sql, id: number, seconds: number) {
+	await db.query(`UPDATE submissions SET hackatime_seconds = $2 WHERE id = $1`, [id, storedSeconds(seconds)]);
 }
 
 export async function codingFetchedAt(db: Sql, participantId: number): Promise<number | null> {
@@ -956,20 +984,15 @@ export async function loadProgrammeRows(db: Sql): Promise<{
 		db.query(
 			`SELECT p.email, p.country, p.challenge_join, p.created_at, pp.created_at AS project_at,
 			        EXISTS (SELECT 1 FROM hackatime_connections h WHERE lower(h.email) = lower(p.email)) AS connected,
-			        cd.seconds, cd.n,
+			        pp.all_time_seconds,
 			        EXISTS (
 			          SELECT 1 FROM submissions s
-			          WHERE s.challenge = $3 AND s.is_test = false
+			          WHERE s.challenge = $1 AND s.is_test = false
 			            AND (s.participant_id = p.id OR lower(s.email) = lower(p.email))
 			        ) AS submitted
 			 FROM participants p
-			 LEFT JOIN participant_projects pp ON pp.participant_id = p.id
-			 LEFT JOIN (
-			   SELECT participant_id, sum(seconds)::bigint AS seconds, count(*)::int AS n
-			   FROM coding_days WHERE day BETWEEN $1::date AND $2::date
-			   GROUP BY participant_id
-			 ) cd ON cd.participant_id = p.id`,
-			[WINDOW_START, WINDOW_END, NORTHERN_SLUG]
+			 LEFT JOIN participant_projects pp ON pp.participant_id = p.id`,
+			[NORTHERN_SLUG]
 		),
 		db.query(
 			`SELECT id, created_at, stage, status FROM submissions WHERE challenge = $1 AND is_test = false`,
@@ -991,7 +1014,7 @@ export async function loadProgrammeRows(db: Sql): Promise<{
 			joined: row.challenge_join === 'in',
 			projectAt: row.project_at == null ? null : iso(row.project_at),
 			connected: row.connected === true,
-			windowSeconds: row.n == null || Number(row.n) === 0 ? null : Number(row.seconds ?? 0),
+			allTimeSeconds: row.all_time_seconds == null ? null : Number(row.all_time_seconds),
 			submitted: row.submitted === true
 		})),
 		submissions: subs.rows.map((row) => ({

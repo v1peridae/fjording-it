@@ -70,7 +70,8 @@ export const actions: Actions = {
 			participantId: participant.id,
 			name,
 			description: story,
-			hackatimeProject: match.name
+			hackatimeProject: match.name,
+			allTimeSeconds: match.seconds
 		});
 		redirect(303, '/hackathon');
 	}

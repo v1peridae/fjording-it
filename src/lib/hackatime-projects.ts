@@ -5,6 +5,13 @@ export type HackatimeChoice = {
 	eligible: boolean;
 };
 
+/** Prize hours for a linked project: its all-time total, the same number the picker shows. */
+export function projectTotalSeconds(projects: { name: string; totalSeconds: number }[], name: string): number | null {
+	const match = projects.find((project) => project.name === name);
+	if (!match || !Number.isFinite(match.totalSeconds) || match.totalSeconds < 0) return null;
+	return match.totalSeconds;
+}
+
 export function isJunkHackatimeName(name: string): boolean {
 	const value = name.trim();
 	if (!value) return true;

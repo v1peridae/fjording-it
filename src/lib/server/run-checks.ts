@@ -295,6 +295,7 @@ async function otherProjectClaims(db: Awaited<ReturnType<typeof appDatabase>>, i
 	}));
 }
 
+/** Inside-the-event total for the review signal only. The prize total is the all-time project number. */
 async function hackatimeWindowSeconds(email: string, project: string, start: Date, end: Date) {
 	const db = await appDatabase();
 	const token = await readConnection(db, email);

@@ -1,7 +1,8 @@
-import { challengeDayKeys, etDayKey, secondsOnDay, spanQueryEnd, spansFromPayload } from '../coding-days.ts';
+import { challengeDayKeys, etDayKey, secondsOnDay, spanQueryEnd, spansFromPayload, WINDOW_END, WINDOW_START } from '../coding-days.ts';
 import type { Sql } from './db.ts';
 import { HACKATIME_API } from './hackatime.ts';
-import { codingFetchedAt, linkedProjects, readHackatimeConnection, saveCodingDays } from './northern-store.ts';
+import { countedSeconds } from './live-projects.ts';
+import { codingFetchedAt, linkedProjects, readAllTimeSeconds, readHackatimeConnection, saveCodingDays } from './northern-store.ts';
 
 const FRESH_MS = 15 * 60 * 1000;
 
@@ -25,24 +26,33 @@ export async function refreshPerson(
 	force = false
 ): Promise<'fresh' | 'checked' | 'failed'> {
 	const fetched = await codingFetchedAt(db, person.participantId);
-	if (!force && fetched != null && now.getTime() - fetched < FRESH_MS) return 'fresh';
+	const spansFresh = !force && fetched != null && now.getTime() - fetched < FRESH_MS;
+	const stored = await readAllTimeSeconds(db, person.participantId);
+	if (spansFresh && stored != null) return 'fresh';
+
+	const seconds = await countedSeconds(person.email, person.hackatimeProject, person.participantId);
+	if (spansFresh) return seconds == null ? 'failed' : 'fresh';
+
 	const days = daysToStore(etDayKey(now));
 	const spans = await fetchSpans(db, person.email, person.hackatimeProject, days[0], spanQueryEnd(days[days.length - 1]));
-	if (!spans) return 'failed';
-	await saveCodingDays(
-		db,
-		person.participantId,
-		days.map((day) => ({ day, seconds: secondsOnDay(spans, day) }))
-	);
-	return 'checked';
+	if (spans) {
+		await saveCodingDays(
+			db,
+			person.participantId,
+			days.map((day) => ({ day, seconds: secondsOnDay(spans, day) }))
+		);
+	}
+	if (spans || seconds != null) return 'checked';
+	return 'failed';
 }
 
 function daysToStore(today: string): string[] {
 	const days = new Set(challengeDayKeys());
-	if (today >= '2026-11-26' && today <= '2026-12-13') days.add(today);
+	if (today >= WINDOW_START && today <= WINDOW_END) days.add(today);
 	return [...days].sort();
 }
 
+/** Daily spans for the activity chart. Prize hours do not use this date range. */
 async function fetchSpans(db: Sql, email: string, project: string, start: string, end: string) {
 	const connection = await readHackatimeConnection(db, email);
 	if (!connection) return null;

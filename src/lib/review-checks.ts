@@ -68,8 +68,7 @@ export function priorExperienceCheck(input: {
 	const createdBefore = created != null && created < start;
 	const commitsBefore = input.repo.commitsBefore.length;
 	const extraPeople = input.repo.contributors.filter((person) => person.login !== input.repo!.fullName.split('/')[0]);
-	const priorHackatime = (input.hackatimeBeforeSeconds ?? 0) > 0;
-	const flag = createdBefore || commitsBefore > 0 || extraPeople.length > 0 || priorHackatime;
+	const flag = createdBefore || commitsBefore > 0 || extraPeople.length > 0;
 	const evidence: Evidence[] = [
 		{
 			label: 'repo created',
@@ -82,7 +81,10 @@ export function priorExperienceCheck(input: {
 	if (input.hackatimeBeforeSeconds == null) {
 		evidence.push({ label: 'hackatime before the challenge', value: "couldn't check" });
 	} else {
-		evidence.push({ label: 'hackatime seconds before the challenge', value: String(input.hackatimeBeforeSeconds) });
+		evidence.push({
+			label: 'hackatime seconds before the challenge',
+			value: `${input.hackatimeBeforeSeconds} (counted in the all-time total)`
+		});
 	}
 	for (const commit of input.repo.commitsBefore.slice(0, 3)) {
 		evidence.push({ label: 'earlier commit', value: commit.date, href: commit.url });
@@ -176,14 +178,10 @@ export function hackatimeLapseCheck(input: {
 	evidence.push({ label: 'seconds before the window', value: String(before) });
 	evidence.push({ label: 'seconds after the window', value: String(after) });
 	evidence.push({ label: 'seconds inside the window', value: String(insideSeconds) });
-
-	const outsideCounted = input.storedSeconds > insideSeconds + 60 && before + after > 60;
-	if (outsideCounted) {
-		evidence.push({
-			label: 'stored seconds',
-			value: `${input.storedSeconds} stored, ${insideSeconds} inside the window`
-		});
-	}
+	evidence.push({
+		label: 'stored seconds',
+		value: `${input.storedSeconds} stored. hours before the event still count toward the 5h total`
+	});
 
 	const ordered = [...inside].sort((a, b) => a.at - b.at);
 	let longGap = false;
@@ -209,7 +207,7 @@ export function hackatimeLapseCheck(input: {
 		evidence.push({ label: 'overlaps', value: overlap });
 	}
 
-	const flag = duplicates.length > 0 || outsideCounted || longGap || spike || overlaps.length > 0 || before > 0;
+	const flag = duplicates.length > 0 || longGap || spike || overlaps.length > 0;
 	return {
 		kind: 'hackatime_lapse',
 		flag: flag ? 'flag' : 'clear',

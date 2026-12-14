@@ -7,7 +7,8 @@ import {
 	refreshAccessToken,
 	type HackatimeProject
 } from '#lib/server/hackatime.ts';
-import { readHackatimeConnection, updateHackatimeTokens } from '#lib/server/northern-store.ts';
+import { projectTotalSeconds } from '#lib/hackatime-projects.ts';
+import { readHackatimeConnection, saveCountedSeconds, updateHackatimeTokens } from '#lib/server/northern-store.ts';
 import { hoursEligible } from '#lib/northern.ts';
 
 export async function liveProjects(email: string, bypassHours = false): Promise<{
@@ -59,4 +60,25 @@ export async function liveProjects(email: string, bypassHours = false): Promise<
 			eligible: hoursEligible(project.totalSeconds, bypassHours)
 		}))
 	};
+}
+
+/** All-time seconds for the linked project. Saves them when we know who they belong to. */
+export async function countedSeconds(email: string, projectName: string, participantId?: number): Promise<number | null> {
+	const live = await liveProjects(email);
+	if (!live.linked || live.failed) return null;
+	const seconds = projectTotalSeconds(
+		live.projects.map((project) => ({ name: project.name, totalSeconds: project.seconds })),
+		projectName
+	);
+	if (seconds == null) return null;
+	const stored = Math.round(seconds);
+	if (participantId != null) {
+		await saveCountedSeconds(await appDatabase(), {
+			participantId,
+			email,
+			project: projectName,
+			seconds: stored
+		});
+	}
+	return stored;
 }

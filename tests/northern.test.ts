@@ -52,6 +52,23 @@ test('checks only flag, and a missing repo is an honest miss', () => {
 		hackatimeBeforeSeconds: 0
 	});
 	assert.equal(old.flag, 'flag');
+	const countedBefore = priorExperienceCheck({
+		repo: {
+			fullName: 'mattiplex/do-something-silly',
+			url: 'https://github.com/mattiplex/do-something-silly',
+			createdAt: '2026-11-28T00:00:00Z',
+			fork: false,
+			parent: null,
+			template: null,
+			commitsBefore: [],
+			contributors: [{ login: 'mattiplex', url: 'https://github.com/mattiplex' }],
+			earlyAdditions: null,
+			sameName: []
+		},
+		challengeStart: start,
+		hackatimeBeforeSeconds: 2 * 3600
+	});
+	assert.equal(countedBefore.flag, 'clear');
 	assert.equal(copiedProjectCheck({ repo: null }).flag, 'unavailable');
 	const lapse = hackatimeLapseCheck({
 		project: 'lantern',
@@ -64,6 +81,18 @@ test('checks only flag, and a missing repo is an honest miss', () => {
 	});
 	assert.equal(lapse.flag, 'flag');
 	assert.match(lapse.summary, /another submission/);
+	const before = hackatimeLapseCheck({
+		project: 'do something silly today',
+		storedSeconds: 5 * 3600 + 31 * 60,
+		claims: [],
+		heartbeats: [
+			{ at: start.getTime() - 3_600_000, project: 'do something silly today', seconds: 2 * 3600 },
+			{ at: start.getTime() + 60_000, project: 'do something silly today', seconds: 30 * 60 }
+		],
+		challengeStart: start,
+		challengeEnd: new Date(start.getTime() + 86_400_000)
+	});
+	assert.equal(before.flag, 'clear');
 });
 
 test('only a tester can be confirmed under 5 hours', () => {
@@ -206,6 +235,14 @@ test('the migration creates tables and does not remove them', () => {
 	assert.match(extended, /2026-12-14T05:00:00Z/);
 	assert.doesNotMatch(extended, /\bdelete\s+from\b/i);
 	assertCreateOnly('009_challenge_end.sql', extended);
+	const reopened = readFileSync(new URL('../migrations/010_challenge_close.sql', import.meta.url), 'utf8');
+	assert.match(reopened, /2026-12-16T17:00:00Z/);
+	assert.doesNotMatch(reopened, /\bdelete\s+from\b/i);
+	assertCreateOnly('010_challenge_close.sql', reopened);
+	const allTime = readFileSync(new URL('../migrations/011_all_time_seconds.sql', import.meta.url), 'utf8');
+	assert.match(allTime, /all_time_seconds/);
+	assert.doesNotMatch(allTime, /\bdelete\s+from\b/i);
+	assertCreateOnly('011_all_time_seconds.sql', allTime);
 	assert.equal(northernIsPublic('true'), true);
 	assert.equal(northernIsPublic('false'), true);
 	assert.equal(northernIsPublic(undefined), true);
@@ -291,8 +328,9 @@ test('presubmit testers can submit before kickoff; a normal participant cannot',
 	assert.equal(hackathonKickoff().toISOString(), '2026-11-27T02:00:00.000Z');
 	assert.equal(submitPhase(new Date('2026-11-27T02:00:00.000Z')), 'open');
 	assert.equal(submitPhase(new Date('2026-12-07T05:00:00.000Z')), 'open');
-	assert.equal(submitPhase(new Date('2026-12-14T04:59:00.000Z')), 'open');
-	assert.equal(submitPhase(new Date('2026-12-14T05:00:00.000Z')), 'closed');
+	assert.equal(submitPhase(new Date('2026-12-14T05:00:00.000Z')), 'open');
+	assert.equal(submitPhase(new Date('2026-12-16T16:59:00.000Z')), 'open');
+	assert.equal(submitPhase(new Date('2026-12-16T17:00:00.000Z')), 'closed');
 	assert.equal(canSubmit('early', presubmitTester('JohnathanMcphilbin2@gmail.com', list)), true);
 	assert.equal(canSubmit('early', presubmitTester('someone@hackclub.com', list)), false);
 	assert.equal(canSubmit('early', presubmitTester('someone@hackclub.com', '')), false);
