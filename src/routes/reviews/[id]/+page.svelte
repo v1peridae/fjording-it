@@ -141,7 +141,7 @@
 						<div class="kv" style="margin-bottom:14px">
 							<span class="k">live hours</span>
 							<p class="v" style="margin:4px 0 0">{data.liveHours ?? data.liveNote}</p>
-							<p class="v" style="margin:4px 0 0">daily hours aren't stored on this submission</p>
+							<p class="v" style="margin:4px 0 0">all-time total on this hackatime project. the 5h check uses that number.</p>
 						</div>
 						{#if submission.hasScreenshot}
 							<div class="shot-box">

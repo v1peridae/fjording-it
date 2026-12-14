@@ -99,9 +99,9 @@
 			<form class="formcard paper" method="POST" action="?/entry" enctype="multipart/form-data">
 				<p class="hint">
 					{#if data.hoursUnknown}
-						couldn't check your challenge hours yet.
+						couldn't check your hackatime hours yet.
 					{:else if data.challengeHours}
-						{data.challengeHours} so far. {data.hoursHint}. hackatime's all-time total can be higher.
+						{data.challengeHours} so far. {data.hoursHint}.
 					{/if}
 				</p>
 				{#if linkProblem}

@@ -11,13 +11,37 @@ type WallTime = { year: number; month: number; day: number; hour: number; minute
 
 /** Thu Nov 26, 2026, 9:00 PM America/New_York. */
 export const KICKOFF: WallTime = { year: 2026, month: 11, day: 26, hour: 21, minute: 0 };
-/** Mon Dec 14, 2026, 12:00 AM America/New_York. End of Sunday Dec 13 ET. */
-export const DEADLINE: WallTime = { year: 2026, month: 12, day: 14, hour: 0, minute: 0 };
+/**
+ * Shipping closes at this instant. Wed Dec 16, 2026, 12:00 PM America/New_York.
+ * This is the only close time. Copy below is derived from it.
+ * migrations/010_challenge_close.sql stores the same instant on the challenge row.
+ */
+export const DEADLINE: WallTime = { year: 2026, month: 12, day: 16, hour: 12, minute: 0 };
 
-export const CHALLENGE_SPAN = 'live now, ends dec 14';
-export const CHALLENGE_CLOSES = 'closes Mon Dec 14 at 12:00am ET';
-/** What "your hours" means. All-time Hackatime totals are a different number. */
-export const CHALLENGE_HOURS_HINT = 'hours in the challenge, from nov 26';
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'] as const;
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+function deadlineCopy(time: WallTime): { ends: string; span: string; closes: string } {
+	const month = MONTHS[time.month - 1] ?? 'dec';
+	const weekday = WEEKDAYS[new Date(Date.UTC(time.year, time.month - 1, time.day)).getUTCDay()] ?? 'Wed';
+	const hour12 = time.hour % 12 || 12;
+	const minute = String(time.minute).padStart(2, '0');
+	const suffix = time.hour < 12 ? 'am' : 'pm';
+	const ends = `ends ${month} ${time.day}`;
+	const Month = month.charAt(0).toUpperCase() + month.slice(1);
+	return {
+		ends,
+		span: `live now, ${ends}`,
+		closes: `closes ${weekday} ${Month} ${time.day} at ${hour12}:${minute}${suffix} ET`
+	};
+}
+
+const deadline = deadlineCopy(DEADLINE);
+export const CHALLENGE_ENDS = deadline.ends;
+export const CHALLENGE_SPAN = deadline.span;
+export const CHALLENGE_CLOSES = deadline.closes;
+/** What "your hours" means: the linked Hackatime project's all-time total. */
+export const CHALLENGE_HOURS_HINT = 'all-time hackatime hours on this project';
 
 export function zonedWallTime(time: WallTime, timeZone = ET): Date {
 	let utc = Date.UTC(time.year, time.month - 1, time.day, time.hour, time.minute, 0);
@@ -64,7 +88,7 @@ function pad(value: number): string {
 	return String(value).padStart(2, '0');
 }
 
-/** Always the time remaining until 12:00am ET on Dec 14, even before kickoff. */
+/** Always the time remaining until DEADLINE, even before kickoff. */
 export function timeUntilDeadline(now: Date): Countdown {
 	return countdownAt(now, new Date(0), hackathonDeadline());
 }

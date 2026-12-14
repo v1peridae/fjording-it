@@ -66,10 +66,8 @@ async function loadForSync(submissionId: number) {
 	const db = await appDatabase();
 	const { rows } = await db.query(
 		`SELECT s.email, s.description, s.repo_url, s.demo_url, s.hackatime_project, s.hackatime_seconds, s.override_hours,
-		        c.starts_at, c.ends_at,
 		        p.first_name, p.last_name, p.birthday, p.address_line1, p.address_line2, p.city, p.state, p.country, p.postal_code
 		 FROM submissions s
-		 JOIN challenges c ON c.slug = s.challenge
 		 LEFT JOIN participants p ON p.id = COALESCE(
 		   s.participant_id,
 		   (SELECT id FROM participants WHERE lower(email) = lower(s.email) ORDER BY updated_at DESC LIMIT 1)
@@ -99,7 +97,7 @@ async function loadForSync(submissionId: number) {
 			additionalJustification: first?.additionalJustification ?? '',
 			note: first?.note ?? '',
 			overrideHours: row.override_hours == null ? null : Number(row.override_hours),
-			windowLabel: `${new Date(String(row.starts_at)).toISOString().slice(0, 10)} to ${new Date(String(row.ends_at)).toISOString().slice(0, 10)}`,
+			windowLabel: 'all time',
 			firstName: textOrEmpty(row.first_name),
 			lastName: textOrEmpty(row.last_name),
 			birthday: airtableDate(row.birthday),

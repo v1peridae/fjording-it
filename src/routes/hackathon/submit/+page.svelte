@@ -132,7 +132,7 @@
 						{data.tracker.hours} of 5h{data.tracker.eligible ? ' · eligible' : ''}
 					{/if}
 				</p>
-				<p class="hint">{CHALLENGE_HOURS_HINT}. hackatime's all-time total can be higher.</p>
+				<p class="hint">{CHALLENGE_HOURS_HINT}.</p>
 			{/if}
 			{#if !data.participant}
 				<p class="sub">sign in with hack club, then connect hackatime and pick a project.</p>

@@ -1,7 +1,11 @@
-import { zonedWallTime } from './hackathon.ts';
+import { DEADLINE, zonedWallTime } from './hackathon.ts';
 
+/**
+ * Daily activity chart only. Prize hours are the linked project's all-time total,
+ * not the sum of these days.
+ */
 export const WINDOW_START = '2026-11-26';
-export const WINDOW_END = '2026-12-13';
+export const WINDOW_END = `${DEADLINE.year}-${String(DEADLINE.month).padStart(2, '0')}-${String(DEADLINE.day).padStart(2, '0')}`;
 
 export type CodingSpan = { startMs: number; endMs: number };
 

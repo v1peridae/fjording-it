@@ -5,12 +5,11 @@ import { northernPageAllowed, currentParticipant } from '#lib/server/participant
 import { appDatabase, DatabaseUnconfigured } from '#lib/server/app-db.ts';
 import { databaseConfigured } from '#lib/server/app-db.ts';
 import { hackatimeCredentials, hoursLine } from '#lib/server/hackatime.ts';
-import { liveProjects } from '#lib/server/live-projects.ts';
+import { countedSeconds, liveProjects } from '#lib/server/live-projects.ts';
 import { refreshPerson } from '#lib/server/coding-dau.ts';
 import {
 	HackatimeProjectTaken,
 	clearSubmissionDraft,
-	codingSecondsInWindow,
 	insertSubmission,
 	readSubmissionDraft,
 	saveSubmissionDraft,
@@ -18,6 +17,7 @@ import {
 	NORTHERN_SLUG,
 	ownSubmission,
 	participantProject,
+	readAllTimeSeconds,
 	readHackatimeConnection
 } from '#lib/server/northern-store.ts';
 import { runSubmissionChecks } from '#lib/server/run-checks.ts';
@@ -86,7 +86,7 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 			new Date(),
 			true
 		).catch(() => 'failed' as const);
-		const seconds = await codingSecondsInWindow(await appDatabase(), participant.id).catch(() => null);
+		const seconds = await readAllTimeSeconds(await appDatabase(), participant.id).catch(() => null);
 		const line = hoursLine(seconds, phase === 'early');
 		tracker = { ...line, eligible: !line.unknown && hoursEligible(seconds ?? 0, tester) };
 	} else if (phase === 'early') {
@@ -193,7 +193,7 @@ export const actions: Actions = {
 		if (!owned || owned.hackatimeProject !== picked) {
 			return fail(400, { ...values, error: 'create a project and link Hackatime first' });
 		}
-		const seconds = await codingSecondsInWindow(await appDatabase(), participant.id);
+		const seconds = await countedSeconds(participant.email, owned.hackatimeProject, participant.id);
 		if (seconds == null && !tester) return fail(400, { ...values, error: "couldn't check Hackatime hours yet" });
 		if (seconds != null && !hoursEligible(seconds, tester)) return fail(400, { ...values, error: 'under 5h, not eligible yet' });
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { CHALLENGE_CLOSES, CHALLENGE_SPAN, countdownAt } from '#lib/hackathon.ts';
+	import { CHALLENGE_CLOSES, CHALLENGE_ENDS, CHALLENGE_SPAN, countdownAt } from '#lib/hackathon.ts';
 	import { onMount } from 'svelte';
 	import type { PageProps } from './$types';
 	import AdminNav from '#lib/AdminNav.svelte';
@@ -74,7 +74,7 @@
 			<div class="row">
 				<div class="when strip torn">
 					<span class="k">live now</span>
-					<b>ends dec 14</b>
+					<b>{CHALLENGE_ENDS}</b>
 					<span class="close">{CHALLENGE_CLOSES}</span>
 				</div>
 				<div class="ticket paper" aria-live="polite">

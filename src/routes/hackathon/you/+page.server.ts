@@ -5,9 +5,9 @@ import { formatHours } from '#lib/server/hackatime.ts';
 import { appDatabase, databaseConfigured } from '#lib/server/app-db.ts';
 import { refreshPerson } from '#lib/server/coding-dau.ts';
 import {
-	codingSecondsInWindow,
 	participantProject,
-	peopleAtFiveHours
+	peopleAtFiveHours,
+	readAllTimeSeconds
 } from '#lib/server/northern-store.ts';
 import { currentParticipant } from '#lib/server/participant.ts';
 import type { PageServerLoad } from './$types';
@@ -38,7 +38,7 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 				new Date(),
 				true
 			).catch(() => 'failed' as const);
-			const seconds = await codingSecondsInWindow(db, participant.id).catch(() => null);
+			const seconds = await readAllTimeSeconds(db, participant.id).catch(() => null);
 			if (seconds == null) hoursUnknown = true;
 			else hours = formatHours(seconds);
 		}

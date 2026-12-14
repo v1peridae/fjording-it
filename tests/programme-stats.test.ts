@@ -18,7 +18,7 @@ function person(overrides: Partial<ProgrammeParticipant>): ProgrammeParticipant 
 		joined: false,
 		projectAt: null,
 		connected: false,
-		windowSeconds: null,
+		allTimeSeconds: null,
 		submitted: false,
 		...overrides
 	};
@@ -77,13 +77,13 @@ test('hours buckets keep "no data" apart from 0h and count nudges', () => {
 	const stats = buildProgrammeStats(
 		{
 			participants: [
-				person({ email: '1@x', joined: true, windowSeconds: 0, projectAt: '2026-11-27T03:00:00Z' }),
-				person({ email: '2@x', joined: true, windowSeconds: 1800, projectAt: '2026-11-27T03:00:00Z' }),
-				person({ email: '3@x', joined: true, windowSeconds: 4 * 3600, projectAt: '2026-11-28T03:00:00Z' }),
-				person({ email: '4@x', joined: true, windowSeconds: 5 * 3600, submitted: true, projectAt: '2026-11-28T03:00:00Z' }),
-				person({ email: '5@x', joined: true, windowSeconds: 6 * 3600, projectAt: '2026-11-28T03:00:00Z' }),
+				person({ email: '1@x', joined: true, allTimeSeconds: 0, projectAt: '2026-11-27T03:00:00Z' }),
+				person({ email: '2@x', joined: true, allTimeSeconds: 1800, projectAt: '2026-11-27T03:00:00Z' }),
+				person({ email: '3@x', joined: true, allTimeSeconds: 4 * 3600, projectAt: '2026-11-28T03:00:00Z' }),
+				person({ email: '4@x', joined: true, allTimeSeconds: 5 * 3600, submitted: true, projectAt: '2026-11-28T03:00:00Z' }),
+				person({ email: '5@x', joined: true, allTimeSeconds: 6 * 3600, projectAt: '2026-11-28T03:00:00Z' }),
 				person({ email: '6@x', joined: true }),
-				person({ email: '7@x', joined: false, windowSeconds: 9 * 3600 })
+				person({ email: '7@x', joined: false, allTimeSeconds: 9 * 3600 })
 			],
 			submissions: [],
 			reviews: []

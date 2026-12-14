@@ -1,5 +1,6 @@
 import { appDatabase, databaseConfigured } from '#lib/server/app-db.ts';
 import { currentAdminView, enforceStaff } from '#lib/server/admin.ts';
+import { refreshCodingDays } from '#lib/server/coding-dau.ts';
 import { listQueue, queueFacets } from '#lib/server/northern-store.ts';
 import type { PageServerLoad } from './$types';
 
@@ -30,6 +31,7 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 	};
 	try {
 		const db = await appDatabase();
+		await refreshCodingDays(db).catch(() => undefined);
 		return {
 			role,
 			...who,

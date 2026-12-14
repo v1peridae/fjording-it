@@ -15,8 +15,8 @@ export type ProgrammeParticipant = {
 	/** When the starter project was saved. The closest dated signal of joining we store. */
 	projectAt: string | null;
 	connected: boolean;
-	/** Sum of cached Hackatime seconds in the challenge window. null = never fetched. */
-	windowSeconds: number | null;
+	/** All-time Hackatime seconds on the linked project. null = not fetched yet. */
+	allTimeSeconds: number | null;
 	submitted: boolean;
 };
 
@@ -107,7 +107,7 @@ export function hoursSplit(joiners: ProgrammeParticipant[]) {
 	let closeToFive = 0;
 	let fiveNotSubmitted = 0;
 	for (const person of joiners) {
-		const seconds = person.windowSeconds;
+		const seconds = person.allTimeSeconds;
 		if (seconds == null || !Number.isFinite(seconds)) {
 			buckets[4].count += 1;
 			continue;

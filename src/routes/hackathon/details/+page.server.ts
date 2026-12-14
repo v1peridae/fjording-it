@@ -7,17 +7,17 @@ import { cleanDisplayName, lockReason, shouldReopen } from '#lib/participant-edi
 import { currentParticipant } from '#lib/server/participant.ts';
 import { appDatabase, databaseConfigured } from '#lib/server/app-db.ts';
 import { formatHours, hackatimeCredentials } from '#lib/server/hackatime.ts';
-import { liveProjects } from '#lib/server/live-projects.ts';
+import { countedSeconds, liveProjects } from '#lib/server/live-projects.ts';
 import { refreshPerson } from '#lib/server/coding-dau.ts';
 import { patchSyncedSubmission } from '#lib/server/airtable-sync.ts';
 import { runSubmissionChecks } from '#lib/server/run-checks.ts';
 import {
 	HackatimeProjectTaken,
-	codingSecondsInWindow,
 	isUniqueViolation,
 	ownSubmission,
 	participantProject,
 	saveOwnName,
+	readAllTimeSeconds,
 	updateOwnProject,
 	updateOwnSubmission
 } from '#lib/server/northern-store.ts';
@@ -53,7 +53,7 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 	let hoursUnknown = false;
 	if (db && project) {
 		await refreshPerson(db, { participantId: participant.id, email: participant.email, hackatimeProject: project.hackatimeProject }, new Date(), true).catch(() => 'failed' as const);
-		const seconds = await codingSecondsInWindow(db, participant.id).catch(() => null);
+		const seconds = await readAllTimeSeconds(db, participant.id).catch(() => null);
 		if (seconds == null) hoursUnknown = true;
 		else challengeHours = formatHours(seconds);
 	}
@@ -187,8 +187,8 @@ export const actions: Actions = {
 				participantId: participant.id,
 				email: participant.email,
 				hackatimeProject: hackatime
-			}).catch(() => 'failed' as const);
-			const seconds = await codingSecondsInWindow(db, participant.id).catch(() => null);
+			}, new Date(), true).catch(() => 'failed' as const);
+			const seconds = await countedSeconds(participant.email, hackatime, participant.id).catch(() => null);
 			reopened = shouldReopen(submission.stage, submission.status, submission.reviewCount);
 			let updated: { id: number; airtableRecordId: string | null } | null;
 			try {

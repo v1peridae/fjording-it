@@ -106,7 +106,7 @@ export function buildReviewSignals(facts: SignalFacts): ReviewSignal[] {
 	} else {
 		const before = facts.secondsBeforeWindow ?? 0;
 		const after = facts.secondsAfterWindow ?? 0;
-		hours.push(line('hours outside the event window', `${before + after}s`, before + after > 0 ? 'look' : 'clear'));
+		hours.push(line('hours outside the event window', `${before + after}s, still counted`, 'clear'));
 	}
 	if (facts.windowSeconds == null) hours.push(unknownLine('hackatime total inside the event window'));
 	else hours.push(line('hackatime total inside the event window', `${facts.windowSeconds}s`, 'clear'));
