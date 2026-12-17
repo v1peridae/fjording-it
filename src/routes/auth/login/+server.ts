@@ -6,7 +6,7 @@ import { authorizeUrl, devLoginAllowed, hcaConfigured } from '#lib/server/auth.j
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = ({ url, cookies, locals }) => {
-	if (locals.user) redirect(303, '/home');
+	if (locals.user && !url.searchParams.has('refresh')) redirect(303, '/home');
 	if (devLoginAllowed) redirect(303, '/auth/dev');
 	if (!hcaConfigured) error(503, "Sign in isn't set up yet.");
 

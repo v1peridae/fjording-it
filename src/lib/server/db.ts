@@ -128,6 +128,9 @@ const MIGRATIONS = [
 	`
 	ALTER TABLE projects ADD COLUMN hardware INTEGER NOT NULL DEFAULT 0;
 	ALTER TABLE ships ADD COLUMN hardware INTEGER NOT NULL DEFAULT 0;
+	`,
+	`
+	ALTER TABLE ships ADD COLUMN ysws_synced_at TEXT;
 	`
 ];
 

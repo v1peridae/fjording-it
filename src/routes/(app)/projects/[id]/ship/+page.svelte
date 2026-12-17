@@ -58,6 +58,9 @@
 				<ul class="ms-6 list-disc font-light">
 					{#each data.blockers as blocker (blocker)}<li>{blocker}</li>{/each}
 				</ul>
+				<p class="mt-2 font-light">
+					Changed something on Hack Club Auth? <a class="underline" href="/auth/login?refresh" data-sveltekit-reload>Refresh my details</a>
+				</p>
 			</div>
 		{/if}
 
@@ -194,7 +197,7 @@
 									<li>{data.address.country}</li>
 								</ul>
 							{:else}
-								<p class="mt-1 text-[17px] font-light">No address on file yet. Add one on Hack Club Auth, then come back.</p>
+								<p class="mt-1 text-[17px] font-light">No address on file yet. Add one on Hack Club Auth, then <a class="underline" href="/auth/login?refresh" data-sveltekit-reload>refresh my details</a>.</p>
 							{/if}
 						</div>
 						<a

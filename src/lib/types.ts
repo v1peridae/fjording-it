@@ -76,6 +76,7 @@ export type Ship = {
 	reviewer_id: number | null;
 	created_at: string;
 	reviewed_at: string | null;
+	ysws_synced_at: string | null;
 };
 
 export type ShopItem = {

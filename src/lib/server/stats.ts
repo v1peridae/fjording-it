@@ -26,7 +26,7 @@ export function projectHours(project: Project, hackatime: HackatimeResult) {
 export function shippedHours(projectId: number) {
 	return one<{ code: number; art: number }>(
 		`SELECT COALESCE(SUM(code_hours), 0) AS code, COALESCE(SUM(art_hours), 0) AS art
-		 FROM ships WHERE project_id = ? AND status != 'rejected'`,
+		 FROM ships WHERE project_id = ? AND status != 'changes'`,
 		projectId
 	)!;
 }
@@ -55,7 +55,7 @@ export async function userStats(user: User) {
 
 	const ships = one<{ shipped: number; reviewed: number }>(
 		`SELECT
-			COALESCE(SUM(CASE WHEN status != 'rejected' THEN code_hours + art_hours END), 0) AS shipped,
+			COALESCE(SUM(CASE WHEN status IN ('pending', 'approved') THEN code_hours + art_hours END), 0) AS shipped,
 			COALESCE(SUM(CASE WHEN status = 'approved' THEN approved_hours END), 0) AS reviewed
 		 FROM ships WHERE user_id = ?`,
 		user.id

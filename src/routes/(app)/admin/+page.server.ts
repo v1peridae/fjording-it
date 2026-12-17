@@ -2,8 +2,8 @@ import { error, fail } from '@sveltejs/kit';
 import { dev } from '$app/env';
 import { all, one, run } from '#lib/server/db.js';
 import { round1 } from '#lib/server/stats.js';
-import { sendToUnifiedYsws } from '#lib/server/ysws.js';
-import type { Project, Ship, ShipStatus, User } from '#lib/types.js';
+import { copyShipToYsws, yswsConfigured } from '#lib/server/ysws.js';
+import type { Ship, ShipStatus, User } from '#lib/types.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const requireAdmin = (user: User | null) => {
@@ -43,6 +43,7 @@ export const load: PageServerLoad = ({ locals }) => {
 		journals: s.journals,
 		code: round1(s.code_hours),
 		art: round1(s.art_hours),
+		claimed: round1(s.code_hours + s.art_hours),
 		approved: s.approved_hours,
 		status: s.status,
 		feedback: s.feedback,
@@ -62,6 +63,12 @@ export const load: PageServerLoad = ({ locals }) => {
 		recent: all<Row>(
 			`${SHIP_QUERY} WHERE ships.status != 'pending' ORDER BY ships.reviewed_at DESC LIMIT 20`
 		).map(shape),
+		yswsConfigured,
+		uncopied: yswsConfigured
+			? all<Row>(
+					`${SHIP_QUERY} WHERE ships.status = 'approved' AND ships.ysws_synced_at IS NULL ORDER BY ships.reviewed_at ASC`
+				).map(shape)
+			: [],
 		orders: all<{
 			id: number;
 			item: string;
@@ -94,6 +101,14 @@ export const actions: Actions = {
 			return fail(400, { ship: id, message: 'Pick approve, changes or reject.' });
 		if (ship.user_id === reviewer.id && !dev)
 			return fail(403, { ship: id, message: 'Someone else has to review your own ships.' });
+		const owner = one<User>('SELECT * FROM users WHERE id = ?', ship.user_id)!;
+		if (status === 'approved' && owner.verification_status !== 'verified') {
+			return fail(400, {
+				ship: id,
+				message:
+					"They aren't ID-verified on Hack Club Auth, so this can't be approved. Ask for changes instead."
+			});
+		}
 
 		const claimed = ship.code_hours + ship.art_hours;
 		if (status === 'approved' && !(hours >= 0 && hours <= claimed + 0.05)) {
@@ -122,22 +137,32 @@ export const actions: Actions = {
 			id
 		);
 
-		if (status === 'approved') {
-			const updated = one<Ship>('SELECT * FROM ships WHERE id = ?', id)!;
-			const project = one<Project>('SELECT * FROM projects WHERE id = ?', ship.project_id)!;
-			const owner = one<User>('SELECT * FROM users WHERE id = ?', ship.user_id)!;
+		if (status === 'approved' && yswsConfigured) {
 			try {
-				await sendToUnifiedYsws(updated, project, owner, url.origin);
+				await copyShipToYsws(id, url.origin);
 			} catch (err) {
 				console.error("couldn't copy ship to unified ysws:", err);
 				return {
 					ship: id,
 					message:
-						'Approved, but copying it to the Unified YSWS base failed. Check the server logs.'
+						'Approved, but copying it to Unified YSWS failed. Use "Copy again" below.'
 				};
 			}
 		}
 		return { ship: id, message: 'Saved.' };
+	},
+
+	resync: async ({ locals, request, url }) => {
+		requireAdmin(locals.user);
+		const id = Number((await request.formData()).get('ship'));
+		let copied: boolean;
+		try {
+			copied = await copyShipToYsws(id, url.origin);
+		} catch (err) {
+			console.error("couldn't copy ship to unified ysws:", err);
+			return fail(502, { resync: id, message: 'Still failing. Check the server logs.' });
+		}
+		return { resync: id, message: copied ? 'Copied.' : 'Already copied, or not approved.' };
 	},
 
 	order: async ({ locals, request }) => {

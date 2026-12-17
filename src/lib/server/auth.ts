@@ -38,17 +38,18 @@ export function createSession(cookies: Cookies, userId: number) {
 	});
 }
 
-export function sessionUser(cookies: Cookies) {
+export function sessionUser(cookies: Cookies): User | null {
 	const token = cookies.get(SESSION_COOKIE);
 	if (!token) return null;
-	return (
-		one<User>(
-			`SELECT users.* FROM sessions JOIN users ON users.id = sessions.user_id
-			 WHERE sessions.id = ? AND sessions.expires_at > ?`,
-			hash(token),
-			Date.now()
-		) ?? null
+	const user = one<User>(
+		`SELECT users.* FROM sessions JOIN users ON users.id = sessions.user_id
+		 WHERE sessions.id = ? AND sessions.expires_at > ?`,
+		hash(token),
+		Date.now()
 	);
+	if (!user) return null;
+	const admin = isAdmin(user.email, user.slack_id) || (devLoginAllowed && user.hca_id === DEV_HCA_ID);
+	return { ...user, is_admin: Number(admin) };
 }
 
 export function endSession(cookies: Cookies) {
@@ -182,9 +183,11 @@ export function upsertIdentity(identity: HcaIdentity) {
 	});
 }
 
+const DEV_HCA_ID = 'dev-user';
+
 export function devUser() {
 	return upsertIdentity({
-		id: 'dev-user',
+		id: DEV_HCA_ID,
 		first_name: 'Dev',
 		last_name: 'Fjorder',
 		primary_email: 'dev@fjording.local',

@@ -43,7 +43,10 @@ async function context(id: string, user: User) {
 	const blockers = [
 		pending && 'This project already has a ship waiting for review.',
 		user.verification_status !== 'verified' &&
-			"Verify your identity on Hack Club Auth first. It's how we know you're a teen.",
+			"Verify your identity on Hack Club Auth first. It's how we know you're a teen. Then refresh your details below.",
+		user.verification_status === 'verified' &&
+			user.ysws_eligible === 0 &&
+			"Hack Club Auth says your account can't take part in YSWS programs right now. Ask in #fjording-help.",
 		age !== null && (age < 13 || age > 18) && 'Fjording is for teens aged 13 to 18.',
 		!project.banner && 'Add an image of your project (the "+ Add image" button on the banner).',
 		project.description.trim().length < 20 &&
@@ -129,7 +132,9 @@ export const actions: Actions = {
 		if (SHIP_CHECKLIST[hardware ? 'hardware' : 'software'].some((item) => !ticked.has(item.value)))
 			return problem('Tick every box on the pre-submission checklist.');
 
-		tx(() => {
+		const stillPending = tx(() => {
+			if (one("SELECT 1 FROM ships WHERE project_id = ? AND status = 'pending'", c.project.id))
+				return true;
 			run(
 				`INSERT INTO ships (project_id, user_id, code_hours, art_hours, hackatime_projects, github_username, repo_url,
 				 demo_url, quest, hardware, first_name, last_name, email, birthday, address)
@@ -158,7 +163,9 @@ export const actions: Actions = {
 				c.project.id
 			);
 			run('UPDATE users SET github_username = ? WHERE id = ?', v.github, user.id);
+			return false;
 		});
+		if (stillPending) return problem('This project already has a ship waiting for review.');
 
 		redirect(303, `/projects/${c.project.id}?shipped`);
 	}

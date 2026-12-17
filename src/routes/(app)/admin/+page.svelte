@@ -16,6 +16,29 @@
 
 <h1 class="text-[32px] leading-none">Review queue</h1>
 <p class="mt-2 text-[18px] font-light">{data.queue.length} ship{data.queue.length === 1 ? '' : 's'} waiting, oldest first.</p>
+{#if !data.yswsConfigured}
+	<p class="mt-3 rounded-2xl border border-ochre bg-ochre/5 px-5 py-3 text-[16px]">
+		Approvals here aren't copied to Unified YSWS, because <code>YSWS_AIRTABLE_BASE_ID</code> or <code>AIRTABLE_TOKEN</code> isn't set. Fine for testing; set both before real reviews.
+	</p>
+{/if}
+
+{#if data.uncopied.length}
+	<section class="mt-4 rounded-2xl border border-rust bg-white px-5 py-4">
+		<h2 class="text-[22px] leading-none font-bold">Approved but not in Unified YSWS</h2>
+		<ul class="mt-3 flex flex-col gap-2">
+			{#each data.uncopied as ship (ship.id)}
+				<li class="flex flex-wrap items-center justify-between gap-3 text-[17px]">
+					<span><a class="font-bold italic underline" href="/projects/{ship.projectId}">{ship.title}</a> by @{ship.username}, {ship.approved} hrs</span>
+					<form method="POST" action="?/resync" use:enhance class="flex items-center gap-3">
+						<input type="hidden" name="ship" value={ship.id} />
+						{#if form && 'resync' in form && form.resync === ship.id}<span class="text-[15px] text-rust">{form.message}</span>{/if}
+						<button class="cursor-pointer rounded-lg bg-sea px-3 py-1.5 text-[15px] text-white hover:bg-slate">Copy again</button>
+					</form>
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/if}
 
 <div class="mt-4 flex flex-col gap-3">
 	{#each data.queue as ship (ship.id)}
@@ -48,7 +71,7 @@
 			<form method="POST" action="?/review" class="flex flex-col gap-2" use:enhance={() => async ({ update }) => update({ reset: false })}>
 				<input type="hidden" name="ship" value={ship.id} />
 				<p class="text-[18px]">
-					<b class="font-bold">{ship.code + ship.art} hrs</b> claimed
+					<b class="font-bold">{ship.claimed} hrs</b> claimed
 					<span class="font-light text-slate">({ship.code} code, {ship.art} art)</span>
 				</p>
 				<label class="flex flex-col gap-1 text-[16px] font-light">
@@ -57,9 +80,9 @@
 						name="hours"
 						type="number"
 						min="0"
-						max={ship.code + ship.art}
+						max={ship.claimed}
 						step="0.1"
-						value={ship.code + ship.art}
+						value={ship.claimed}
 						class="rounded-[15px] border border-charcoal px-[15px] py-2 text-[17px]"
 					/>
 				</label>
@@ -110,7 +133,7 @@
 			{#each data.recent as ship (ship.id)}
 				<li class="rounded-2xl bg-white px-5 py-3 text-[17px]">
 					<a class="font-bold italic underline" href="/projects/{ship.projectId}">{ship.title}</a>
-					<span class="font-light"> by @{ship.username}: {LABEL[ship.status]}{ship.status === 'approved' ? `, ${ship.approved} of ${ship.code + ship.art} hrs` : ''} by @{ship.reviewer}</span>
+					<span class="font-light"> by @{ship.username}: {LABEL[ship.status]}{ship.status === 'approved' ? `, ${ship.approved} of ${ship.claimed} hrs` : ''} by @{ship.reviewer}</span>
 				</li>
 			{/each}
 		</ul>
