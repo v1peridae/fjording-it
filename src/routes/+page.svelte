@@ -19,17 +19,19 @@
 		<StitchedCard class="w-full max-w-md" inner="flex flex-col items-center gap-5 text-center">
 			{#if data.notInvited}
 				<p class="text-[22px]">
-					This beta is invite-only, and that Hack Club account isn't on the tester list.
+					This beta is invite-only :) Please let @lou know if you're facing any issues!
 				</p>
-			{:else if data.signedOut}
-				<p class="text-[22px]">You're signed out.</p>
+			{:else}
+				{#if data.signedOut}
+					<p class="text-[22px]">You're signed out.</p>
+				{/if}
+				<p class="text-[20px]">Sign in with your Hack Club account to see your projects.</p>
+				<a
+					href="/auth/login"
+					class="rounded-[15px] bg-sea px-5 py-3 text-[20px] leading-5 font-light text-white transition-colors hover:bg-slate focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sea"
+					>Sign in with Hack Club</a
+				>
 			{/if}
-			<p class="text-[20px]">Sign in with your Hack Club account to see your projects.</p>
-			<a
-				href="/auth/login"
-				class="rounded-[15px] bg-sea px-5 py-3 text-[20px] leading-5 font-light text-white transition-colors hover:bg-slate focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sea"
-				>Sign in with Hack Club</a
-			>
 		</StitchedCard>
 	</main>
 {:else}
