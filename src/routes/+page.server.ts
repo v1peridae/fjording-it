@@ -1,5 +1,5 @@
-import { fail } from '@sveltejs/kit';
-import { AIRTABLE_TOKEN, AIRTABLE_BASE_ID, AIRTABLE_TABLE } from '$app/env/private';
+import { fail, redirect } from '@sveltejs/kit';
+import { AIRTABLE_TOKEN, AIRTABLE_BASE_ID, AIRTABLE_TABLE, SKIP_LANDING } from '$app/env/private';
 import type { Actions, PageServerLoad } from './$types';
 
 const EMAIL = /^[a-z0-9][a-z0-9._%+-]*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -81,7 +81,11 @@ function recount() {
 	return counting;
 }
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
+	if (SKIP_LANDING) {
+		if (locals.user) redirect(303, '/home');
+		return { entry: true as const, signedOut: url.searchParams.has('signedout') };
+	}
 	if (Date.now() - countedAt > 60_000) {
 		const pending = recount();
 		if (signups === null) await pending;
@@ -91,6 +95,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
 	default: async ({ request, getClientAddress }) => {
+		if (SKIP_LANDING) return fail(404, { email: '', error: 'Sign-ups are closed here.' });
 		const data = await request.formData();
 		const email = String(data.get('email') ?? '')
 			.trim()

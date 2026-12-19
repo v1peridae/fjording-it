@@ -4,5 +4,5 @@ import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = ({ cookies }) => {
 	endSession(cookies);
-	redirect(303, '/');
+	redirect(303, '/?signedout');
 };

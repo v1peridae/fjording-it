@@ -26,6 +26,12 @@ export const variables = defineEnvVars({
 		description: "Hackatime stats API key, sent as a bearer token when reading users' project hours"
 	},
 
+	SKIP_LANDING: {
+		schema: (value) => value?.trim().toLowerCase() === 'true',
+		description:
+			'Set to true to replace the sign-up landing page with the app: / goes to /home or a sign-in card'
+	},
+
 	DATABASE_PATH: { schema: withDefault('data/fjording.db') },
 	UPLOADS_DIR: { schema: withDefault('data/uploads') },
 
