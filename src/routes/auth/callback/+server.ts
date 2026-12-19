@@ -1,5 +1,11 @@
 import { error, redirect } from '@sveltejs/kit';
-import { createSession, fetchIdentity, hcaConfigured, upsertIdentity } from '#lib/server/auth.js';
+import {
+	createSession,
+	fetchIdentity,
+	hcaConfigured,
+	mayJoin,
+	upsertIdentity
+} from '#lib/server/auth.js';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ url, cookies }) => {
@@ -14,14 +20,17 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	if (!code || !state || state !== expected)
 		error(400, 'That sign-in link expired. Try signing in again.');
 
-	let userId: number;
+	let userId: number | null;
 	try {
-		userId = upsertIdentity(await fetchIdentity(url.origin, code));
+		const identity = await fetchIdentity(url.origin, code);
+		const email = identity.primary_email ?? identity.email ?? '';
+		userId = mayJoin(email, identity.slack_id) ? upsertIdentity(identity) : null;
 	} catch (err) {
 		console.error('hack club auth said no:', err);
 		error(502, "Hack Club Auth didn't let us in. Try again in a moment.");
 	}
 
+	if (userId === null) redirect(303, '/?notinvited');
 	createSession(cookies, userId);
 	redirect(303, '/home');
 };

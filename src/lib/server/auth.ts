@@ -3,6 +3,7 @@ import type { Cookies } from '@sveltejs/kit';
 import { dev } from '$app/env';
 import {
 	ADMIN_EMAILS,
+	BETA_TESTERS,
 	HACKCLUB_AUTH_CLIENT_ID,
 	HACKCLUB_AUTH_CLIENT_SECRET,
 	HCA_SCOPES,
@@ -47,7 +48,7 @@ export function sessionUser(cookies: Cookies): User | null {
 		hash(token),
 		Date.now()
 	);
-	if (!user) return null;
+	if (!user || !mayJoin(user.email, user.slack_id)) return null;
 	const admin = isAdmin(user.email, user.slack_id) || (devLoginAllowed && user.hca_id === DEV_HCA_ID);
 	return { ...user, is_admin: Number(admin) };
 }
@@ -133,6 +134,14 @@ function isAdmin(email: string, slackId?: string | null) {
 	return (
 		ADMIN_EMAILS.includes(email.toLowerCase()) ||
 		(!!slackId && ADMIN_EMAILS.includes(slackId.toLowerCase()))
+	);
+}
+
+export function mayJoin(email: string, slackId?: string | null) {
+	if (BETA_TESTERS.length === 0 || isAdmin(email, slackId)) return true;
+	return (
+		BETA_TESTERS.includes(email.toLowerCase()) ||
+		(!!slackId && BETA_TESTERS.includes(slackId.toLowerCase()))
 	);
 }
 

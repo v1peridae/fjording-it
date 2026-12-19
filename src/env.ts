@@ -44,6 +44,16 @@ export const variables = defineEnvVars({
 		description: 'Comma-separated emails or Slack IDs of reviewers'
 	},
 
+	BETA_TESTERS: {
+		schema: (value) =>
+			(value ?? '')
+				.split(',')
+				.map((s) => s.trim().toLowerCase())
+				.filter(Boolean),
+		description:
+			'Comma-separated emails or Slack IDs allowed to sign in. Empty lets anyone in; admins always can'
+	},
+
 	YSWS_AIRTABLE_BASE_ID: {
 		schema: optional,
 		description: 'Base that approved ships are copied into for the Unified YSWS database'

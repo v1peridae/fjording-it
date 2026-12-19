@@ -84,7 +84,11 @@ function recount() {
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (SKIP_LANDING) {
 		if (locals.user) redirect(303, '/home');
-		return { entry: true as const, signedOut: url.searchParams.has('signedout') };
+		return {
+			entry: true as const,
+			signedOut: url.searchParams.has('signedout'),
+			notInvited: url.searchParams.has('notinvited')
+		};
 	}
 	if (Date.now() - countedAt > 60_000) {
 		const pending = recount();

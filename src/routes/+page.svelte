@@ -17,7 +17,11 @@
 	>
 		<h1 class="text-[45px] font-bold text-charcoal italic md:text-[64px]">Fjording</h1>
 		<StitchedCard class="w-full max-w-md" inner="flex flex-col items-center gap-5 text-center">
-			{#if data.signedOut}
+			{#if data.notInvited}
+				<p class="text-[22px]">
+					This beta is invite-only, and that Hack Club account isn't on the tester list.
+				</p>
+			{:else if data.signedOut}
 				<p class="text-[22px]">You're signed out.</p>
 			{/if}
 			<p class="text-[20px]">Sign in with your Hack Club account to see your projects.</p>
