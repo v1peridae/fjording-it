@@ -34,6 +34,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			title: p.title,
 			description: p.description,
 			banner: p.banner,
+			color: p.color,
 			hours: p.hours
 		}))
 	};

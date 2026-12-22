@@ -1,7 +1,7 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { sessionUser } from '#lib/server/auth.js';
 
-const SIGNED_IN_ONLY = /^\/(home|projects|shop|admin)(\/|$)/;
+const SIGNED_IN_ONLY = /^\/(home|projects|shop|explore|guides|admin)(\/|$)/;
 
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.user = sessionUser(event.cookies);

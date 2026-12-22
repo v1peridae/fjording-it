@@ -2,7 +2,6 @@
 	import { enhance } from '$app/forms';
 	import { tick } from 'svelte';
 	import { renderMarkdown } from '#lib/markdown.js';
-	import StitchIcon from './StitchIcon.svelte';
 
 	type Props = {
 		unattached: number;
@@ -14,6 +13,7 @@
 
 	const TABS = ['write', 'preview'] as const;
 	let open = $state(true);
+	let guidelinesOpen = $state(true);
 	let tab = $state<(typeof TABS)[number]>('write');
 	let area = $state<HTMLTextAreaElement>();
 	let titleInput = $state<HTMLInputElement>();
@@ -62,12 +62,60 @@
 		{ label: 'H2', title: 'Heading', run: () => prefix('## ') },
 		{ label: 'H3', title: 'Small heading', run: () => prefix('### ') },
 		{ label: '|', title: '', run: () => {} },
-		{ label: '•', title: 'Bulleted list', run: () => prefix('- ') },
-		{ label: '1.', title: 'Numbered list', run: () => prefix('1. ') },
+		{ label: '☰', title: 'Bulleted list', run: () => prefix('- ') },
+		{ label: '⁝', title: 'Numbered list', run: () => prefix('1. ') },
 		{ label: '|', title: '', run: () => {} },
 		{ label: '</>', title: 'Code', run: () => (area && body.slice(area.selectionStart, area.selectionEnd).includes('\n') ? wrap('```\n', '\n```', 'code') : wrap('`', '`', 'code')) },
-		{ label: 'link', title: 'Link', run: () => wrap('[', '](https://)', 'link text') }
+		{ label: '🔗', title: 'Link', run: () => wrap('[', '](https://)', 'link text') }
 	];
+
+	const LIST_ITEM = /^(\s*)([-*+]|(\d+)([.)]))(\s+)(\[[ xX]\]\s+)?/;
+
+	async function setBody(next: string, caret: number) {
+		body = next;
+		await tick();
+		area?.setSelectionRange(caret, caret);
+	}
+
+	/** Keep lists going: Enter adds the next bullet, Enter on an empty one ends the list, Tab nests. */
+	function onkeydown(e: KeyboardEvent) {
+		if (!area || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+		const { selectionStart: start, selectionEnd: end } = area;
+		const lineStart = body.lastIndexOf('\n', start - 1) + 1;
+		const nextBreak = body.indexOf('\n', start);
+		const lineEnd = nextBreak === -1 ? body.length : nextBreak;
+		const m = LIST_ITEM.exec(body.slice(lineStart, lineEnd));
+		if (!m) return;
+
+		if (e.key === 'Enter' && !e.shiftKey && start === end) {
+			e.preventDefault();
+			if (lineEnd - lineStart === m[0].length) {
+				// Empty item: drop the marker and leave the list.
+				setBody(body.slice(0, lineStart) + body.slice(lineEnd), lineStart);
+				return;
+			}
+			const marker = m[3] ? `${Number(m[3]) + 1}${m[4]}` : m[2];
+			const insert = '\n' + m[1] + marker + m[5] + (m[6] ? '[ ] ' : '');
+			setBody(body.slice(0, start) + insert + body.slice(end), start + insert.length);
+		} else if (e.key === 'Tab' && !body.slice(start, end).includes('\n')) {
+			e.preventDefault();
+			const step = m[2].length + m[5].length;
+			if (e.shiftKey) {
+				const remove = Math.min(m[1].length, step);
+				if (!remove) return;
+				setBody(body.slice(0, lineStart) + body.slice(lineStart + remove), Math.max(lineStart, start - remove));
+			} else {
+				// A nested numbered list starts again at 1.
+				const restart = m[3] ? `1${m[4]}` : m[2];
+				const markerAt = lineStart + m[1].length;
+				const shift = step + restart.length - m[2].length;
+				setBody(
+					body.slice(0, lineStart) + ' '.repeat(step) + m[1] + restart + body.slice(markerAt + m[2].length),
+					start + shift
+				);
+			}
+		}
+	}
 
 	async function upload(file: File) {
 		uploading++;
@@ -105,16 +153,17 @@
 </script>
 
 <section id="journal" class="flex flex-col gap-2.5">
-	<div class="flex items-start justify-between text-[29px] tracking-[-1.16px]">
-		<h2 class="font-bold">Journal Entry</h2>
+	<div class="flex items-start justify-between">
+		<h2 class="text-[29px] leading-normal font-bold tracking-[-0.04em]">Journal Entry</h2>
 		<button
-			class="mt-3 cursor-pointer px-1 text-coal/50 transition-transform"
-			class:rotate-180={!open}
+			class="mt-1.5 grid size-8 cursor-pointer place-items-center rounded-md focus-visible:outline-2 focus-visible:outline-neutral-1000"
 			aria-expanded={open}
 			aria-controls="journal-body"
 			aria-label={open ? 'Hide the journal editor' : 'Show the journal editor'}
-			onclick={() => (open = !open)}><StitchIcon name="chevron" size={18} /></button
+			onclick={() => (open = !open)}
 		>
+			<img src="/icons/chevron-down.svg" alt="" width="32" height="32" class={['icon-ink transition-transform', !open && '-rotate-90']} />
+		</button>
 	</div>
 
 	{#if open}
@@ -148,14 +197,32 @@
 				{/each}
 			</div>
 
-			<div class="rounded-[15px] bg-fog p-3 text-[16px] leading-5 text-slate">
-				<p>Guidelines:</p>
-				<ul class="ms-6 list-disc font-light">
-					<li>What did you make since your last entry?</li>
-					<li>What got in your way, and how did you get past it?</li>
-					<li>Paste a screenshot or two so we can see it</li>
-					<li>A few honest sentences beats an essay</li>
-				</ul>
+			<!-- Ink on lime (moss at night): the design's white-on-lime only reaches about 2.9:1. -->
+			<div class="flex items-start gap-2.5 rounded-[15px] bg-note p-3 text-[16px] leading-5 text-neutral-1000">
+				<div id="journal-guidelines" class="min-w-0 flex-1">
+					<p class={[!guidelinesOpen && 'line-clamp-1']}>
+						<b class="font-bold">Guidelines</b>: a good entry tells reviewers what changed and how you got there.
+					</p>
+					{#if guidelinesOpen}
+						<ul class="ms-6 list-disc font-light">
+							<li>What did you make since your last entry?</li>
+							<li>What got in your way, and how did you get past it?</li>
+							<li>Paste a screenshot or two so we can see it.</li>
+							<li>A few honest sentences beats an essay.</li>
+							<li>Your project will be seen by the community, so keep it kind and don't share private details.</li>
+						</ul>
+					{/if}
+				</div>
+				<button
+					type="button"
+					class="grid size-5 shrink-0 cursor-pointer place-items-center rounded focus-visible:outline-2 focus-visible:outline-neutral-1000"
+					aria-expanded={guidelinesOpen}
+					aria-controls="journal-guidelines"
+					aria-label={guidelinesOpen ? 'Collapse guidelines' : 'Expand guidelines'}
+					onclick={() => (guidelinesOpen = !guidelinesOpen)}
+				>
+					<img src="/icons/chevron-down.svg" alt="" width="20" height="20" class={['icon-ink transition-transform', guidelinesOpen && 'rotate-180']} />
+				</button>
 			</div>
 
 			<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -166,19 +233,27 @@
 					required
 					maxlength="100"
 					placeholder="Journal entry title"
-					class="w-full rounded-[15px] bg-mist p-3 text-[20px] leading-5 font-light placeholder:text-coal md:w-[687px]"
+					class="w-full rounded-[15px] bg-neutral-100 p-3 text-[20px] leading-5 font-light placeholder:text-neutral-1000/60 md:flex-1"
 				/>
 				<p class="text-[20px] leading-5 font-light italic">{unattached} hours attached</p>
 			</div>
 
 			{#if tab === 'write'}
-				<div class="flex flex-wrap items-center gap-2.5 rounded-[15px] bg-charcoal p-3 text-[18px] leading-5 font-light text-mist" role="toolbar" aria-label="Formatting">
+				<div
+					class="flex flex-wrap items-center gap-2.5 rounded-[15px] bg-night p-3 text-[18px] leading-5 font-light text-snow/90"
+					role="toolbar"
+					aria-label="Formatting"
+				>
 					{#each tools as tool, i (i)}
 						{#if tool.label === '|'}
 							<span aria-hidden="true">|</span>
 						{:else}
-							<button type="button" title={tool.title} aria-label={tool.title} class={['cursor-pointer hover:text-white', tool.class]} onclick={tool.run}
-								>{tool.label}</button
+							<button
+								type="button"
+								title={tool.title}
+								aria-label={tool.title}
+								class={['cursor-pointer hover:text-snow', tool.class]}
+								onclick={tool.run}>{tool.label}</button
 							>
 						{/if}
 					{/each}
@@ -192,26 +267,27 @@
 					maxlength="10000"
 					{onpaste}
 					{ondrop}
-					placeholder="Write your journal entry in markdown, pasting images directly."
-					class="min-h-[160px] w-full resize-y rounded-[15px] bg-mist p-3 text-[16px] leading-5 font-light placeholder:text-coal placeholder:italic field-sizing-content"
+					{onkeydown}
+					placeholder="Write your journal entry in markdown, pasting images directly or dragging and dropping."
+					class="min-h-[160px] w-full resize-y rounded-[15px] bg-neutral-100 p-3 text-[16px] leading-5 font-light field-sizing-content placeholder:text-neutral-1000/60 placeholder:italic"
 				></textarea>
 			{:else}
 				<input type="hidden" name="body" value={body} />
-				<div class="prose-stitch min-h-[160px] rounded-[15px] bg-mist p-3">
+				<div class="prose-stitch min-h-[160px] rounded-[15px] bg-neutral-100 p-3">
 					{#if body.trim()}
 						{@html renderMarkdown(body)}
 					{:else}
-						<p class="italic text-slate">Nothing to preview yet.</p>
+						<p class="text-brown-400 italic">Nothing to preview yet.</p>
 					{/if}
 				</div>
 			{/if}
 
-			{#if uploading}<p class="text-[14px] text-slate">Uploading image…</p>{/if}
+			{#if uploading}<p class="text-[14px] text-brown-400">Uploading image…</p>{/if}
 			{#if uploadError || error}<p class="text-[15px] text-rust">{uploadError || error}</p>{/if}
 
 			<button
 				disabled={sending || uploading > 0}
-				class="self-start cursor-pointer rounded-[15px] bg-sea text-white hover:bg-slate p-3 text-[20px] leading-5 font-light disabled:cursor-wait disabled:opacity-60"
+				class="cursor-pointer self-start rounded-[15px] bg-wood p-3 text-[20px] leading-5 font-light text-snow transition-colors hover:bg-wood/90 disabled:cursor-wait disabled:opacity-60"
 				>Post Blot</button
 			>
 		</form>

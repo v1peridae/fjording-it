@@ -4,6 +4,7 @@ import { hackatimeProjects } from '#lib/server/hackatime.js';
 import { linked, projectHours, round1 } from '#lib/server/stats.js';
 import { saveUpload, UploadError } from '#lib/server/uploads.js';
 import { renderMarkdown } from '#lib/markdown.js';
+import { isProjectColor } from '#lib/colors.js';
 import type { Project, Ship, Stitch, User } from '#lib/types.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -56,7 +57,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			id: project.id,
 			title: project.title,
 			description: project.description,
-			banner: project.banner
+			banner: project.banner,
+			color: project.color
 		},
 		hours: { code: round1(code), art: round1(art), unattached: unattachedHours(project.id, code) },
 		hackatime: {
@@ -94,6 +96,21 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 
 const text = (data: FormData, key: string) => String(data.get(key) ?? '').trim();
 
+/** Only timelapses hosted on Lapse count as art time. */
+function lapseLink(raw: string) {
+	try {
+		const url = new URL(raw);
+		const host = url.hostname.toLowerCase();
+		const onLapse = host === 'lapse.hackclub.com' || host.endsWith('.lapse.hackclub.com');
+		if (url.protocol !== 'https:' || !onLapse) return null;
+		if (url.pathname.replace(/\/+$/, '') === '') return null;
+		url.hash = '';
+		return url.toString();
+	} catch {
+		return null;
+	}
+}
+
 export const actions: Actions = {
 	details: async ({ params, locals, request }) => {
 		const { project } = getProject(params.id, locals.user!, { write: true });
@@ -110,6 +127,13 @@ export const actions: Actions = {
 			description,
 			project.id
 		);
+	},
+
+	color: async ({ params, locals, request }) => {
+		const { project } = getProject(params.id, locals.user!, { write: true });
+		const color = text(await request.formData(), 'color');
+		if (!isProjectColor(color)) return fail(400, { details: 'Pick one of the thread colours.' });
+		run('UPDATE projects SET color = ? WHERE id = ?', color, project.id);
 	},
 
 	banner: async ({ params, locals, request }) => {
@@ -181,15 +205,21 @@ export const actions: Actions = {
 		const { project } = getProject(params.id, locals.user!, { write: true });
 		const data = await request.formData();
 		const title = text(data, 'title');
-		const lapse = text(data, 'lapse');
+		const raw = text(data, 'lapse');
+		const lapse = lapseLink(raw);
 		const hours = Number(text(data, 'hours'));
 		const body = text(data, 'body');
 
-		const fields = { title, lapse, hours: text(data, 'hours'), body };
+		const fields = { title, lapse: raw, hours: text(data, 'hours'), body };
 		if (!title || title.length > 100)
 			return fail(400, { art: 'Give the art log a title.', ...fields });
-		if (!/^https:\/\/\S+$/.test(lapse))
-			return fail(400, { art: 'Paste the https:// link to your Lapse timelapse.', ...fields });
+		if (!lapse)
+			return fail(400, {
+				art: 'That needs to be a link to your timelapse on lapse.hackclub.com.',
+				...fields
+			});
+		if (one("SELECT 1 FROM stitches WHERE kind = 'art' AND lapse_url = ?", lapse))
+			return fail(400, { art: 'That timelapse has already been logged.', ...fields });
 		if (!(hours > 0 && hours <= 24))
 			return fail(400, { art: 'Hours should be between 0 and 24 for one log.', ...fields });
 		if (body.length > 5000)

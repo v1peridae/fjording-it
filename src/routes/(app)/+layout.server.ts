@@ -2,9 +2,10 @@ import { redirect } from '@sveltejs/kit';
 import { all } from '#lib/server/db.js';
 import { guestLists, pondSwans } from '#lib/server/swans.js';
 import { threads } from '#lib/server/stats.js';
+import { parseTheme, THEME_COOKIE } from '#lib/theme.js';
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = ({ locals }) => {
+export const load: LayoutServerLoad = ({ locals, cookies }) => {
 	const user = locals.user;
 	if (!user) redirect(303, '/auth/login');
 
@@ -25,6 +26,7 @@ export const load: LayoutServerLoad = ({ locals }) => {
 	).map((r) => r.skin);
 
 	return {
+		theme: parseTheme(cookies.get(THEME_COOKIE)),
 		me: { username: user.username, firstName: user.first_name, admin: Boolean(user.is_admin) },
 		pond: {
 			swans,

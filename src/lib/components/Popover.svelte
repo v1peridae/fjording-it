@@ -5,14 +5,16 @@
 
 	type Props = {
 		label: string;
-		icon: IconName;
+		/** A stitch icon, or `src` for an image icon from /static. */
+		icon?: IconName;
+		src?: string;
 		size?: number;
 		align?: 'left' | 'right';
 		children: Snippet<[{ close: () => void }]>;
 		onopen?: () => void;
 	};
 
-	let { label, icon, size = 48, align = 'left', children, onopen }: Props = $props();
+	let { label, icon, src, size = 48, align = 'left', children, onopen }: Props = $props();
 
 	const id = $props.id();
 	let button: HTMLButtonElement;
@@ -42,18 +44,22 @@
 	popovertarget={id}
 	aria-label={label}
 	title={label}
-	class="grid shrink-0 cursor-pointer place-items-center rounded-lg text-white transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-white"
+	class="grid shrink-0 cursor-pointer place-items-center rounded-lg text-white transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-snow"
 	style:width="{size}px"
 	style:height="{size}px"
 >
-	<StitchIcon name={icon} {size} class="drop-shadow-[0_1px_1px_rgb(0_0_0/0.35)]" />
+	{#if src}
+		<img {src} alt="" width={size} height={size} class="drop-shadow-[0_1px_2px_rgb(1_22_40/0.55)]" />
+	{:else if icon}
+		<StitchIcon name={icon} {size} class="drop-shadow-[0_1px_1px_rgb(0_0_0/0.35)]" />
+	{/if}
 </button>
 
 <div
 	bind:this={panel}
 	{id}
 	popover="auto"
-	class="fixed inset-auto m-0 overflow-y-auto bg-transparent p-0 text-coal"
+	class="fixed inset-auto m-0 overflow-y-auto bg-transparent p-0 text-neutral-1000"
 	ontoggle={(e) => {
 		open = e.newState === 'open';
 		if (open) {

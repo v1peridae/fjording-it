@@ -131,6 +131,9 @@ const MIGRATIONS = [
 	`,
 	`
 	ALTER TABLE ships ADD COLUMN ysws_synced_at TEXT;
+	`,
+	`
+	ALTER TABLE projects ADD COLUMN color TEXT;
 	`
 ];
 

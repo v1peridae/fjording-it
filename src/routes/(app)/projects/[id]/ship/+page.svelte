@@ -33,15 +33,15 @@
 
 {#snippet heading(text: string)}
 	<div>
-		<h2 class="text-[32px] leading-[55px] font-bold tracking-[-0.04em] italic md:text-[40px]">{text}</h2>
-		<hr class="h-0.5 border-0 bg-slate/50" />
+		<h2 class="font-display text-[32px] leading-[55px] font-medium italic md:text-[40px]">{text}</h2>
+		<hr class="h-0.5 border-0 bg-neutral-200" />
 	</div>
 {/snippet}
 
-<ModalCard back="/projects/{data.project.id}" backLabel="back to {data.project.title}">
+<ModalCard back="/projects/{data.project.id}" backLabel="Back to {data.project.title}">
 	<form
 		method="POST"
-		class="flex flex-col gap-8 px-5 pt-[44px] pb-10 md:px-[35px]"
+		class="flex flex-col gap-8 px-5 pb-10 md:px-[35px]"
 		use:enhance={() => {
 			sending = true;
 			return async ({ update }) => {
@@ -50,7 +50,7 @@
 			};
 		}}
 	>
-		<h1 class="text-center text-[56px] leading-[55px] font-bold tracking-[-0.04em] md:text-[67px]">Ship</h1>
+		<h1 class="-mt-6 text-center text-[56px] leading-[55px] font-bold tracking-[-0.04em] md:text-[67px]">Ship</h1>
 
 		{#if data.blockers.length}
 			<div class="rounded-[15px] border-2 border-rust px-[15px] py-3 text-[17px]">
@@ -68,18 +68,18 @@
 			<div class="grid gap-x-[19px] gap-y-8 md:grid-cols-2">
 				<div class="flex flex-col gap-3">
 					{@render heading('Verify information')}
-					<div class="flex flex-col gap-[7px] rounded-[20px] bg-fog p-[15px]">
+					<div class="flex flex-col gap-[7px] rounded-[20px] bg-neutral-100 p-[15px]">
 						<p class="text-[35px] leading-none font-bold break-words">{data.project.title}</p>
 						<p class="text-[17px] leading-none font-light whitespace-pre-line">{data.project.description}</p>
-						<div class="flex flex-col gap-[7px] rounded-[10px] bg-white p-[5px] text-[17px] leading-none font-light">
-							<div class="grid grid-cols-2 gap-[7px] bg-fog"><span>Hackatime project</span><span>Hours</span></div>
+						<div class="flex flex-col gap-[7px] rounded-[10px] bg-neutral-0 p-[5px] text-[17px] leading-none font-light">
+							<div class="grid grid-cols-2 gap-[7px] bg-neutral-100"><span>Hackatime project</span><span>Hours</span></div>
 							{#each data.rows as row (row.name)}
 								<div class="grid grid-cols-2 gap-[7px]"><span class="break-all">{row.name}</span><span>{row.hours} total</span></div>
 							{:else}
-								<p class="text-stone italic">No Hackatime projects linked.</p>
+								<p class="text-brown-400 italic">No Hackatime projects linked.</p>
 							{/each}
 							<div class="grid grid-cols-2 gap-[7px]"><span>Art logs (Lapse)</span><span>{data.newArt} new</span></div>
-							<div class="grid grid-cols-2 gap-[7px] border-t border-fog pt-[5px] font-normal">
+							<div class="grid grid-cols-2 gap-[7px] border-t border-neutral-200 pt-[5px] font-normal">
 								<span>Shipping now</span><span>{total} hrs ({data.newCode} code, {data.newArt} art)</span>
 							</div>
 						</div>
@@ -101,12 +101,12 @@
 						/>
 						<label class="flex flex-col gap-[5px] text-[17px] leading-none font-light">
 							Challenge/Quest?
-							<span class="relative flex overflow-hidden rounded-[15px] border border-charcoal bg-white">
-								<select name="quest" class="min-w-0 flex-1 cursor-pointer appearance-none bg-transparent px-[15px] py-[10px] text-[17px] leading-none">
+							<span class="relative flex overflow-hidden rounded-[15px] border border-neutral-1000 bg-neutral-0 dark:border-neutral-1000/50 dark:bg-neutral-100 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-brown-400">
+								<select name="quest" class="min-w-0 flex-1 cursor-pointer appearance-none bg-transparent px-[15px] py-[10px] text-[17px] leading-none outline-none">
 									<option value="">N/A</option>
 									{#each data.quests as quest (quest)}<option selected={v.quest === quest}>{quest}</option>{/each}
 								</select>
-								<span class="pointer-events-none grid w-[57px] place-items-center border-l border-charcoal bg-fog"><StitchIcon name="chevron" size={15} /></span>
+								<span class="pointer-events-none grid w-[57px] place-items-center border-l border-neutral-1000 bg-neutral-100 dark:border-neutral-1000/50 dark:bg-neutral-200"><img src="/icons/chevron-down.svg" alt="" width="20" height="20" class="icon-ink" /></span>
 							</span>
 						</label>
 						<div class="mt-3 text-[17px] font-light">
@@ -121,11 +121,12 @@
 				</div>
 			</div>
 
-			<div class="rounded-[15px] bg-charcoal p-[15px] text-white">
+			<!-- The design sets this in neutral-0 on neutral-200, which can't be read; dark text keeps the look. -->
+			<div class="rounded-[15px] bg-neutral-200 p-[15px]">
 				<p class="text-[30px] leading-none font-bold tracking-[-0.04em]">
-					Pre-submission Checklist{#if hardware}<span class="ms-2 text-[20px] font-light tracking-normal text-glacier">for hardware</span>{/if}
+					Pre-submission Checklist{#if hardware}<span class="ms-2 text-[20px] font-light tracking-normal text-brown-400">for hardware</span>{/if}
 				</p>
-				<div class="mt-2 flex flex-col gap-2 text-[17px] font-light [&_.text-coal]:text-white [&_.text-stone]:text-glacier [&_input]:border-glacier">
+				<div class="mt-2 flex flex-col gap-2 text-[17px] font-light">
 					{#each data.checklist[hardware ? 'hardware' : 'software'] as item (item.value)}
 						<Checkbox name="checklist" value={item.value} required label={item.label} description={item.description} />
 					{/each}
@@ -137,7 +138,7 @@
 					type="button"
 					onclick={next}
 					disabled={data.blockers.length > 0}
-					class="h-[52px] w-[115px] cursor-pointer rounded-[20px] border-2 border-charcoal bg-sea text-[23px] leading-[27.5px] text-white shadow-[0_4px_0_0_var(--color-charcoal)] active:translate-y-0.5 active:shadow-[0_2px_0_0_var(--color-charcoal)] hover:bg-slate disabled:cursor-not-allowed disabled:opacity-40"
+					class="h-[52px] w-[115px] cursor-pointer rounded-[20px] border-2 border-neutral-200 bg-neutral-100 dark:bg-neutral-200 text-[23px] leading-[27.5px] text-neutral-1000 shadow-card active:translate-y-0.5 active:shadow-[0_2px_0_0_var(--color-ledge)] disabled:cursor-not-allowed disabled:opacity-40"
 					>NEXT</button
 				>
 			</div>
@@ -164,10 +165,10 @@
 								<button
 									type="button"
 									aria-label="Open calendar"
-									class="grid w-[57px] cursor-pointer place-items-center border-l border-charcoal bg-slate"
+									class="grid w-[57px] cursor-pointer place-items-center border-l border-neutral-1000 bg-neutral-100 dark:border-neutral-1000/50 dark:bg-neutral-200"
 									onclick={(e) => e.currentTarget.parentElement?.querySelector('input')?.showPicker?.()}
 								>
-									<StitchIcon name="calendar" size={22} class="text-white" />
+									<StitchIcon name="calendar" size={22} class="text-neutral-1000" />
 								</button>
 							{/snippet}
 						</Field>
@@ -175,7 +176,7 @@
 				</div>
 
 				<div class="flex flex-col gap-[21px]">
-					<div class="flex flex-col gap-[7px] rounded-[20px] bg-fog p-[15px]">
+					<div class="flex flex-col gap-[7px] rounded-[20px] bg-neutral-100 p-[15px]">
 						<p class="text-[22px] leading-none font-bold">Why do we ask for this information?</p>
 						<p class="text-[16px] leading-tight font-light">
 							Hack Club is a nonprofit, and every program like this one has to show that real teenagers built real projects.
@@ -185,7 +186,7 @@
 						</p>
 					</div>
 					<div class="relative">
-						<div class="rounded-[15px] bg-slate p-[15px] pb-6 text-white">
+						<div class="rounded-[15px] bg-neutral-200 p-[15px] pb-6">
 							<p class="text-[22px] leading-none font-bold tracking-[-0.04em]">
 								Shipping address (from <a class="underline" href={data.manageAddresses} target="_blank" rel="noreferrer">Hack Club Auth</a>)
 							</p>
@@ -204,7 +205,7 @@
 							href={data.manageAddresses}
 							target="_blank"
 							rel="noreferrer"
-							class="absolute right-[22px] -bottom-3 rounded-[11px] border-2 border-charcoal bg-white px-2.5 py-[5px] text-[13px] leading-none text-coal/50 italic hover:text-coal"
+							class="absolute right-[22px] -bottom-3 rounded-[11px] border-2 border-neutral-1000 bg-neutral-0 px-2.5 py-[5px] text-[13px] leading-none text-neutral-1000/70 italic hover:text-neutral-1000"
 							>Manage addresses →</a
 						>
 					</div>
@@ -214,10 +215,10 @@
 			{#if form?.message}<p class="text-right text-[17px] text-rust">{form.message}</p>{/if}
 
 			<div class="flex items-center justify-end gap-5">
-				<button type="button" class="cursor-pointer text-[18px] text-slate underline" onclick={() => (step = 1)}>Back</button>
+				<button type="button" class="cursor-pointer text-[18px] text-brown-400 underline" onclick={() => (step = 1)}>Back</button>
 				<button
 					disabled={sending}
-					class="h-[52px] w-[115px] cursor-pointer rounded-[20px] border-2 border-charcoal bg-sea text-[23px] leading-[27.5px] text-white shadow-[0_4px_0_0_var(--color-charcoal)] active:translate-y-0.5 active:shadow-[0_2px_0_0_var(--color-charcoal)] hover:bg-slate disabled:cursor-wait disabled:opacity-60"
+					class="h-[52px] w-[115px] cursor-pointer rounded-[20px] border-2 border-neutral-200 bg-neutral-100 dark:bg-neutral-200 text-[23px] leading-[27.5px] text-neutral-1000 shadow-card active:translate-y-0.5 active:shadow-[0_2px_0_0_var(--color-ledge)] disabled:cursor-wait disabled:opacity-60"
 					>SHIP</button
 				>
 			</div>

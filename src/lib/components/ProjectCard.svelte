@@ -1,24 +1,37 @@
 <script lang="ts">
+	import { projectColor } from '#lib/colors.js';
 	import StitchedCard from './StitchedCard.svelte';
 
-	type Props = { id: number; title: string; description: string; banner: string | null; hours: number };
-	let { id, title, description, banner, hours }: Props = $props();
+	type Props = {
+		title: string;
+		description: string;
+		banner: string | null;
+		hours: number;
+		color?: string | null;
+		href?: string;
+		id?: number;
+		target?: string;
+	};
+	let { id, title, description, banner, hours, color = null, href, target }: Props = $props();
 </script>
 
-<StitchedCard href="/projects/{id}" class="h-[256px]" inner="flex flex-col gap-2.5 overflow-hidden">
-	<div class="h-[72px] w-full shrink-0 overflow-hidden bg-linear-to-b from-sky via-glacier to-pale">
-		{#if banner}
-			<img src={banner} alt="" class="size-full object-cover" loading="lazy" />
-		{/if}
+<StitchedCard
+	href={href ?? (id != null ? `/projects/${id}` : undefined)}
+	{target}
+	rel={target === '_blank' ? 'noreferrer' : undefined}
+	color={projectColor(color)}
+	class="h-[260px] font-display"
+	inner="flex flex-col gap-2 overflow-hidden"
+>
+	<div class="h-[72px] w-full shrink-0 overflow-hidden rounded-t-[6px] bg-water">
+		<img src={banner ?? '/modal/ocean.webp'} alt="" class="size-full object-cover" loading="lazy" />
 	</div>
 	<div class="flex min-h-0 flex-1 flex-col gap-1">
-		<div class="flex items-start gap-2">
-			<p class="min-w-0 flex-1 truncate pb-0.5 text-[20px] leading-[0.95] font-bold italic">{title}</p>
-			<p class="shrink-0 font-light whitespace-nowrap text-slate">
-				<span class="text-[20px] leading-[0.8]">{hours.toFixed(1)}</span><span class="text-[16px] leading-[0.8]"> hrs</span>
-			</p>
+		<div class="flex items-baseline gap-2">
+			<p class="min-w-0 flex-1 truncate text-[20px] leading-tight font-medium italic">{title}</p>
+			<p class="shrink-0 text-[16px] whitespace-nowrap opacity-75">{hours.toFixed(1)} hrs</p>
 		</div>
-		<p class="line-clamp-4 text-[12px] font-light">
+		<p class="line-clamp-4 text-[12px] leading-snug font-light">
 			{description || 'No description yet. Open the project to add one.'}
 		</p>
 	</div>

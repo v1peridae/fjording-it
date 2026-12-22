@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import Popover from './Popover.svelte';
+	import Waves from './Waves.svelte';
 	import Swan from './Swan.svelte';
+	import Scenery from './Scenery.svelte';
 	import Checkbox from './Checkbox.svelte';
 	import SearchPill from './SearchPill.svelte';
 	import StitchIcon from './StitchIcon.svelte';
@@ -107,40 +109,60 @@
 </script>
 
 {#snippet panel(title: string, width: string, body: Snippet)}
-	<div class="flex flex-col gap-2 rounded-lg border border-fog bg-mist px-5 py-4 font-averia shadow-lg {width}">
+	<div class="flex flex-col gap-2 rounded-xl border-2 border-neutral-200 bg-neutral-100 px-4 py-4 font-averia shadow-card {width}">
 		{#if title}<p class="wavy text-[18px] leading-[1.4] font-bold">{title}</p>{/if}
 		{@render body()}
 		{#if message}<p class="text-[14px] text-rust">{message}</p>{/if}
 	</div>
 {/snippet}
 
-<footer
-	class="relative mt-auto h-[200px] w-full shrink-0 overflow-x-clip bg-[url(/pond/pond.webp)] bg-size-[100%_204.8px] bg-position-[0_29.2px] bg-no-repeat"
->
-	{#if visitors.length}
-		<div class="absolute inset-x-0 top-[10px] h-[150px] [container-type:inline-size]">
+<footer class="relative mt-auto w-full shrink-0 overflow-x-clip" aria-label="Your pond">
+	<!-- Night only: a sky sewn above the fjord. Karlsvogna (the Big Dipper) sits in the corner, clear of page text. -->
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute inset-x-0 bottom-[calc(100%-24px)] -z-10 hidden h-[200px] bg-[url(/sky/stars.svg)] bg-bottom bg-repeat-x mask-t-from-30% dark:block"
+	></div>
+	<img
+		src="/sky/karlsvogna.svg"
+		alt=""
+		width="254"
+		height="138"
+		class="pointer-events-none absolute right-[3%] bottom-[calc(100%+30px)] -z-10 hidden xl:dark:block"
+	/>
+
+	<!-- The stage keeps the 1440x376 design proportions; anything sized in --u scales with it. -->
+	<div class="relative ml-[min(0px,calc((100%-760px)/2))] aspect-[1440/376] w-[max(100%,760px)] [container-type:inline-size]">
+		<div class="absolute inset-x-0 bottom-0 h-[67.3%] bg-water"></div>
+		<div class="absolute right-0 bottom-[67.02%] h-[30.85%] w-[68.75%] [--u:calc(100cqw/1440)]">
+			<Waves class="h-full" />
+		</div>
+
+		<div class="absolute top-[1.33%] right-0 h-[30.6%] w-[68.75%] [container-type:inline-size] [--swan-w:16.87cqw]">
 			{#each visitors as swan, i (swan.username)}
-				<div class="absolute inset-0" style:translate="0 {i * 7}px" style:scale="{0.62 - (i % 3) * 0.05}" style:transform-origin="bottom center">
+				<div class="absolute inset-0" style:translate="0 {-4 - i * 3}%" style:scale="{0.62 - (i % 3) * 0.05}" style:transform-origin="bottom center">
 					<Swan skin={swan.skin} label="@{swan.username}'s swan is visiting" duration={48 + i * 9} delay={-i * 17} />
 				</div>
 			{/each}
+			{#if mine}
+				<Swan skin={mine.skin} label="your swan" duration={42} />
+			{/if}
 		</div>
-	{/if}
-	{#if mine}
-		<div class="absolute inset-x-0 -top-[45px] h-[203px] [container-type:inline-size]">
-			<Swan skin={mine.skin} label="your swan" />
-		</div>
-	{/if}
 
-	<div class="absolute inset-x-0 bottom-0 flex items-center justify-between px-3 pb-8 md:px-[60px]">
-		<div class="flex items-center gap-2.5 p-2.5">
-			<Popover label="Swan shop" icon="swan" onopen={() => ((selected = null), (message = ''))}>
+		<div class="pointer-events-none absolute inset-x-0 bottom-0 h-[160.37%] overflow-hidden">
+			<Scenery src="/pond/fjord-cliffs.webp" width={2880} height={1275} class="absolute top-0 left-0 w-full" />
+		</div>
+	</div>
+
+	<!-- Controls sit on the footer, not the stage, so they stay on screen when the stage is wider than the viewport. -->
+	<div class="absolute inset-x-0 bottom-0 flex items-center justify-between px-3 pb-4 md:px-[60px] md:pb-8">
+		<div class="flex items-center gap-2">
+			<Popover label="Swan shop" src="/icons/shopping-bag.svg" onopen={() => ((selected = null), (message = ''))}>
 				{#snippet children()}
 					{#snippet body()}
 						<div class="flex justify-between text-[18px] leading-[1.4] font-bold">
 							{#each TABS as t (t)}
 								<button
-									class={['cursor-pointer capitalize', tab === t ? 'wavy' : 'text-slate']}
+									class={['cursor-pointer capitalize', tab === t ? 'wavy' : 'opacity-70 hover:opacity-100']}
 									onclick={() => ((tab = t), (selected = null))}>{t}</button
 								>
 							{/each}
@@ -153,13 +175,13 @@
 							{#each shown as item (item.id)}
 								{@render shopItem(item)}
 							{:else}
-								{#if tab === 'shop'}<p class="text-[14px] text-slate italic">You own every swan. Show-off.</p>{/if}
+								{#if tab === 'shop'}<p class="text-[14px] text-brown-400 italic">You own every swan. Show-off.</p>{/if}
 							{/each}
 						</div>
 						{#if tab === 'shop' && selected}
 							<button
 								disabled={busy || balance < selected.price}
-								class="cursor-pointer rounded-lg bg-sea text-white hover:bg-slate p-2 text-[16px] disabled:cursor-not-allowed disabled:opacity-50"
+								class="cursor-pointer rounded-lg bg-neutral-1000 p-2 text-[16px] text-neutral-0 hover:bg-neutral-1000/85 disabled:cursor-not-allowed disabled:opacity-50"
 								onclick={async () => {
 									if (selected && (await act({ action: 'buy', item: selected.id }))) {
 										selected = null;
@@ -170,24 +192,24 @@
 								{#if balance < selected.price}Needs {selected.price - balance} more threads{:else}Buy {selected.name} for <StitchIcon name="thread" em={0.8} class="align-[-0.05em]" /> {selected.price}{/if}
 							</button>
 						{/if}
-						<p class="text-[13px] text-slate">You have <StitchIcon name="thread" em={0.8} class="align-[-0.05em] text-ochre" /> {balance} threads</p>
+						<p class="text-[13px] text-brown-400">You have <StitchIcon name="thread" em={0.8} class="align-[-0.05em]" /> {balance} threads</p>
 					{/snippet}
 					{@render panel('', 'w-[248px]', body)}
 				{/snippet}
 			</Popover>
 
-			<Popover label="Send your swan visiting" icon="house" onopen={() => ((message = ''), (visitQuery = ''), (visitResults = []))}>
+			<Popover label="Send your swan visiting" src="/icons/chevrons-right.svg" onopen={() => ((message = ''), (visitQuery = ''), (visitResults = []))}>
 				{#snippet children({ close })}
 					{#snippet body()}
 						{#if away}
 							<p class="text-[16px] leading-tight">Your swan is paddling around <b>@{away}</b>'s pond.</p>
 							<button
 								disabled={busy}
-								class="cursor-pointer rounded-lg bg-sea text-white hover:bg-slate p-2 text-[16px] disabled:opacity-50"
+								class="cursor-pointer rounded-lg bg-neutral-1000 p-2 text-[16px] text-neutral-0 hover:bg-neutral-1000/85 disabled:opacity-50"
 								onclick={async () => (await act({ action: 'home' })) && close()}>Call your swan home</button
 							>
 						{:else}
-							<p class="text-[16px] leading-tight text-stone">Send your swan to swim in a friend's pond.</p>
+							<p class="text-[16px] leading-tight text-brown-400">Send your swan to swim in a friend's pond.</p>
 						{/if}
 						<SearchPill
 							bind:value={visitQuery}
@@ -196,12 +218,12 @@
 						/>
 						{#each visitResults as guest (guest.id)}
 							<button
-								class="flex cursor-pointer flex-col items-start rounded-lg bg-white px-3 py-2 text-left hover:bg-fog/40"
+								class="flex cursor-pointer flex-col items-start rounded-lg bg-neutral-0 px-3 py-2 text-left hover:bg-neutral-200/60"
 								disabled={busy}
 								onclick={async () => (await act({ action: 'visit', username: guest.username })) && close()}
 							>
 								<span class="text-[16px]">{guest.name || guest.username}</span>
-								<span class="text-[14px] text-stone">@{guest.username}</span>
+								<span class="text-[14px] text-brown-400">@{guest.username}</span>
 							</button>
 						{/each}
 					{/snippet}
@@ -210,7 +232,7 @@
 			</Popover>
 		</div>
 
-		<Popover label="Visitation settings" icon="lock" size={40} align="right" onopen={resetSettings}>
+		<Popover label="Visitation settings" src="/icons/settings.svg" size={40} align="right" onopen={resetSettings}>
 			{#snippet children({ close })}
 				{#snippet body()}
 					<SearchPill
@@ -219,13 +241,13 @@
 						oninput={async () => (guestResults = (await search(guestQuery)).filter((g) => !known.has(g.id)))}
 					/>
 					{#each guestResults as guest (guest.id)}
-						<div class="flex items-center gap-2 rounded-lg bg-white px-3 py-2">
+						<div class="flex items-center gap-2 rounded-lg bg-neutral-0 px-3 py-2">
 							<span class="min-w-0 flex-1 truncate text-[15px]">@{guest.username}</span>
 							<button class="cursor-pointer text-[14px] underline" onclick={() => addGuest(guest, false)}>permit</button>
 							<button class="cursor-pointer text-[14px] underline" onclick={() => addGuest(guest, true)}>block</button>
 						</div>
 					{/each}
-					<div class="rounded-lg bg-white p-3">
+					<div class="rounded-lg bg-neutral-0 p-3">
 						<Checkbox
 							bind:checked={settingsOpen}
 							label="Allow other users to send you their swans?"
@@ -237,7 +259,7 @@
 						{#each listPermitted as guest (guest.id)}
 							<Checkbox checked={keep.has(guest.id)} onchange={() => toggle(guest.id)} label={guest.name || guest.username} description="@{guest.username}" />
 						{:else}
-							<p class="text-[14px] text-stone italic">Nobody yet.</p>
+							<p class="text-[14px] text-brown-400 italic">Nobody yet.</p>
 						{/each}
 					</div>
 					<div class="flex flex-col gap-1">
@@ -245,12 +267,12 @@
 						{#each listBlocked as guest (guest.id)}
 							<Checkbox minus checked={keep.has(guest.id)} onchange={() => toggle(guest.id)} label={guest.name || guest.username} description="@{guest.username}" />
 						{:else}
-							<p class="text-[14px] text-stone italic">Nobody blocked.</p>
+							<p class="text-[14px] text-brown-400 italic">Nobody blocked.</p>
 						{/each}
 					</div>
 					<button
 						disabled={busy}
-						class="cursor-pointer rounded-lg border border-sea bg-sea text-white hover:bg-slate p-2 text-[16px] disabled:opacity-50"
+						class="cursor-pointer rounded-lg bg-neutral-1000 p-2 text-[16px] text-neutral-0 hover:bg-neutral-1000/85 disabled:opacity-50"
 						onclick={async () => {
 							const ok = await act({
 								action: 'settings',
@@ -262,7 +284,7 @@
 						}}>Save</button
 					>
 					<form method="POST" action="/auth/logout" class="text-center">
-						<button class="cursor-pointer text-[14px] text-stone underline">Sign out</button>
+						<button class="cursor-pointer text-[14px] text-brown-400 underline">Sign out</button>
 					</form>
 				{/snippet}
 				{@render panel('Visitation Settings', 'w-[300px]', body)}
@@ -275,8 +297,8 @@
 	{@const equipped = (item.skin ?? null) === skin}
 	<button
 		class={[
-			'flex w-[100px] cursor-pointer flex-col items-start overflow-hidden rounded-lg bg-white p-2 text-left outline-offset-2',
-			(tab === 'shop' ? selected?.id === item.id : equipped) && 'outline-2 outline-sea'
+			'flex w-[100px] cursor-pointer flex-col items-start overflow-hidden rounded-lg bg-neutral-0 p-2 text-left outline-offset-2',
+			(tab === 'shop' ? selected?.id === item.id : equipped) && 'outline-2 outline-neutral-1000'
 		]}
 		disabled={busy}
 		onclick={() => {
@@ -284,14 +306,14 @@
 			else if (!equipped) act({ action: 'equip', skin: item.skin });
 		}}
 	>
-		<span class="grid h-16 w-full place-items-center overflow-hidden rounded bg-linear-to-b from-glacier to-pale">
+		<span class="grid h-16 w-full place-items-center overflow-hidden rounded bg-neutral-200">
 			<img src="/pond/swan.webp" alt="" class="h-12 w-auto -scale-x-100 {skinClass(item.skin)}" />
 		</span>
 		<span class="text-[12px] leading-[1.4] font-bold">{item.name}</span>
-		<span class="text-[8px] leading-none italic">
+		<span class="text-[10px] leading-tight italic">
 			{item.description}
-			<StitchIcon name="thread" em={0.8} class="align-[-0.05em] text-ochre" />
-			<span class="text-slate not-italic">{tab === 'owned' ? (equipped ? 'swimming now' : 'tap to wear') : `${item.price} threads`}</span>
+			<StitchIcon name="thread" em={0.8} class="align-[-0.05em] text-brown-400" />
+			<span class="text-brown-400 not-italic">{tab === 'owned' ? (equipped ? 'swimming now' : 'tap to wear') : `${item.price} threads`}</span>
 		</span>
 	</button>
 {/snippet}

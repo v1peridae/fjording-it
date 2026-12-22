@@ -5,6 +5,25 @@
 @import '@fontsource/averia-serif-libre/400-italic.css';
 @import '@fontsource/averia-serif-libre/700.css';
 @import '@fontsource/averia-serif-libre/700-italic.css';
+/* Stand-in for the design's display face (Maligna is a trial font we can't ship). */
+@import '@fontsource-variable/fraunces/index.css';
+@import '@fontsource-variable/fraunces/wght-italic.css';
+
+/*
+ * Dark mode. The app's root element carries data-theme: "dark", "light", or
+ * "system" to follow the device. Only what's inside it changes, so the sign-up
+ * landing page keeps its daylight painting.
+ */
+@custom-variant dark {
+	&:where([data-theme='dark'], [data-theme='dark'] *) {
+		@slot;
+	}
+	@media (prefers-color-scheme: dark) {
+		&:where([data-theme='system'], [data-theme='system'] *) {
+			@slot;
+		}
+	}
+}
 
 @theme {
 	--breakpoint-md: 51.3125rem;
@@ -28,11 +47,104 @@
 	--color-moss: #93a68c;
 	--color-ochre: #8c6c2e;
 
+	/*
+	 * Redesign palette (Figma variables). In dark mode these flip by role, so
+	 * neutral-0 is always a card, 100 the page, 200 an edge and 1000 the ink.
+	 */
+	--color-neutral-0: #f6f6f5;
+	--color-neutral-100: #ecece6;
+	--color-neutral-200: #dedfcb;
+	--color-neutral-1000: #011628;
+	--color-green-600: #13602f;
+	--color-green-400: #799c00;
+	--color-blue-200: #69bbbc;
+	--color-brown-400: #856a49;
+
+	/* Fills. Water and note go deep at night; the rest never change, so text on them is always snow. */
+	--color-water: #69bbbc;
+	--color-note: #799c00;
+	--color-ledge: #dedfcb;
+	--color-wood: #856a49;
+	--color-forest: #13602f;
+	--color-snow: #f6f6f5;
+	--color-night: #011628;
+
+	--shadow-card: 0 4px 0 0 var(--color-ledge);
+
 	--font-pirate: 'Noailles Pirate', serif;
 	--font-pirate-3d: 'Noailles Pirate 3D', serif;
 	--font-times: 'Noailles Times', serif;
 	--font-literatura: 'Literatura Past', serif;
 	--font-averia: 'Averia Serif Libre', serif;
+	--font-display: 'Fraunces Variable', 'Averia Serif Libre', serif;
+}
+
+:root {
+	--thread-teal: #69bbbc;
+	--thread-lime: #799c00;
+	--thread-green: #13602f;
+	--thread-brown: #856a49;
+	--thread-navy: #011628;
+}
+
+/* The fjord after dark: navy sky, cards a step nearer the lamp, thread lightened to read on them. */
+@layer base {
+	[data-theme] {
+		@variant dark {
+			color-scheme: dark;
+
+			--color-neutral-0: oklch(0.262 0.04 243);
+			--color-neutral-100: oklch(0.205 0.038 245);
+			--color-neutral-200: oklch(0.365 0.04 240);
+			--color-neutral-1000: oklch(0.935 0.014 95);
+			--color-green-600: oklch(0.7 0.115 152);
+			--color-green-400: oklch(0.77 0.155 122);
+			--color-blue-200: oklch(0.745 0.078 196);
+			--color-brown-400: oklch(0.79 0.066 75);
+			--color-rust: oklch(0.75 0.12 32);
+
+			--color-water: oklch(0.4 0.056 215);
+			--color-note: oklch(0.37 0.072 130);
+			--color-ledge: oklch(0.145 0.03 247);
+
+			--thread-teal: var(--color-blue-200);
+			--thread-lime: var(--color-green-400);
+			--thread-green: var(--color-green-600);
+			--thread-brown: var(--color-brown-400);
+			--thread-navy: oklch(0.68 0.085 250);
+		}
+	}
+}
+
+/* Scrollbars and the overscroll area belong to the page, outside [data-theme]. */
+:root:has([data-theme='dark']) {
+	color-scheme: dark;
+
+	& body {
+		background: oklch(0.205 0.038 245);
+	}
+}
+@media (prefers-color-scheme: dark) {
+	:root:has([data-theme='system']) {
+		color-scheme: dark;
+
+		& body {
+			background: oklch(0.205 0.038 245);
+		}
+	}
+}
+
+/* Switching modes fades between dusk and daylight. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 350ms;
+}
+
+/* Dark single-colour icon files, drawn in the ink colour at night. */
+@utility icon-ink {
+	@variant dark {
+		filter: brightness(0) invert(0.92);
+	}
 }
 
 @utility stitches {
@@ -51,7 +163,61 @@
 	text-decoration-thickness: 12%;
 	text-decoration-skip-ink: none;
 	text-underline-position: from-font;
-	text-decoration-color: var(--color-sea);
+	text-decoration-color: currentColor;
+}
+
+/*
+ * Embroidered borders. The stitches are drawn by a mask on ::before so their
+ * colour is just a CSS variable (--stitch-color). Pick a pattern with
+ * stitch-x / stitch-v / stitch-k; the sides are the top stripe turned 90deg.
+ */
+@utility stitched {
+	position: relative;
+	isolation: isolate;
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: var(--stitch-inset, 0);
+		z-index: -1;
+		padding-block: 16px;
+		pointer-events: none;
+		background: var(--stitch-color, var(--color-green-600));
+		mask-image: var(--stitch-h), var(--stitch-h), var(--stitch-v), var(--stitch-v);
+		mask-size:
+			var(--stitch-unit) 16px,
+			var(--stitch-unit) 16px,
+			16px var(--stitch-unit),
+			16px var(--stitch-unit);
+		mask-position: left top, left bottom, left top, right top;
+		mask-repeat: round no-repeat, round no-repeat, no-repeat round, no-repeat round;
+		mask-origin: border-box, border-box, content-box, content-box;
+		mask-clip: border-box, border-box, content-box, content-box;
+	}
+}
+
+@utility stitch-x {
+	--stitch-h: url('/stitch/x-h.svg');
+	--stitch-v: url('/stitch/x-v.svg');
+	--stitch-unit: 64px;
+}
+@utility stitch-k {
+	--stitch-h: url('/stitch/k-h.svg');
+	--stitch-v: url('/stitch/k-v.svg');
+	--stitch-unit: 64px;
+}
+@utility stitch-v {
+	--stitch-h: url('/stitch/v-h.svg');
+	--stitch-v: url('/stitch/v-v.svg');
+	--stitch-unit: 52px;
+}
+
+/* A single row of stitches used as a divider. */
+@utility stitch-rule {
+	height: 16px;
+	opacity: 0.75;
+	background: var(--stitch-color, var(--color-green-600));
+	mask: var(--stitch-h, url('/stitch/x-h.svg')) left center / var(--stitch-unit, 64px) 16px round no-repeat;
 }
 
 @layer components {
@@ -63,11 +229,11 @@
 		& p { @apply my-1.5; }
 		& ul { @apply my-1.5 ms-6 list-disc; }
 		& ol { @apply my-1.5 ms-6 list-decimal; }
-		& a { @apply underline decoration-sea underline-offset-2; }
-		& code { @apply rounded bg-white/70 px-1 font-mono text-[14px]; }
-		& pre { @apply my-2 overflow-x-auto rounded-lg bg-white/70 p-3; }
+		& a { @apply underline decoration-green-600 underline-offset-2; }
+		& code { @apply rounded bg-neutral-0 px-1 font-mono text-[14px]; }
+		& pre { @apply my-2 overflow-x-auto rounded-lg bg-neutral-0 p-3; }
 		& pre code { @apply bg-transparent p-0; }
-		& blockquote { @apply my-2 border-s-2 border-black/40 ps-3 italic; }
+		& blockquote { @apply my-2 border-s-2 border-neutral-1000/40 ps-3 italic; }
 		& img { @apply my-2 max-h-80 rounded-lg; }
 		& strong { @apply font-bold; }
 		& > :first-child { @apply mt-0; }
@@ -78,6 +244,26 @@
 @keyframes swim {
 	from { translate: -100% 0; }
 	to { translate: 100cqw 0; }
+}
+
+@keyframes drift-a {
+	to { translate: -20px -10px; }
+}
+
+@keyframes drift-b {
+	to { translate: 20px 10px; }
+}
+
+@keyframes float {
+	50% { translate: 0 -10px; }
+}
+
+@keyframes wave-x {
+	to { translate: calc(var(--period) * -1) 0; }
+}
+
+@keyframes wave-bob {
+	to { translate: 0 var(--bob); }
 }
 
 @keyframes bob {

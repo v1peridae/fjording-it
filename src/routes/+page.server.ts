@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { AIRTABLE_TOKEN, AIRTABLE_BASE_ID, AIRTABLE_TABLE, SKIP_LANDING } from '$app/env/private';
+import { parseTheme, THEME_COOKIE } from '#lib/theme.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const EMAIL = /^[a-z0-9][a-z0-9._%+-]*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -81,11 +82,12 @@ function recount() {
 	return counting;
 }
 
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals, url, cookies }) => {
 	if (SKIP_LANDING) {
 		if (locals.user) redirect(303, '/home');
 		return {
 			entry: true as const,
+			theme: parseTheme(cookies.get(THEME_COOKIE)),
 			signedOut: url.searchParams.has('signedout'),
 			notInvited: url.searchParams.has('notinvited')
 		};

@@ -37,6 +37,7 @@ export type Project = {
 	repo_url: string | null;
 	demo_url: string | null;
 	hardware: number;
+	color: string | null;
 	created_at: string;
 };
 

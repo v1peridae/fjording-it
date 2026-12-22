@@ -13,9 +13,10 @@
 
 {#if 'entry' in data}
 	<main
-		class="flex min-h-dvh flex-col items-center justify-center gap-8 bg-mist bg-[linear-gradient(to_bottom,color-mix(in_oklab,var(--color-sky)_55%,var(--color-glacier)),var(--color-mist)_520px)] px-5 py-16 font-averia leading-normal text-coal selection:bg-glacier selection:text-coal"
+		data-theme={data.theme}
+		class="flex min-h-dvh flex-col items-center justify-center gap-8 bg-neutral-100 px-5 py-16 font-averia leading-normal text-neutral-1000 selection:bg-blue-200/60 selection:text-neutral-1000 dark:selection:bg-blue-200 dark:selection:text-night"
 	>
-		<h1 class="text-[45px] font-bold text-charcoal italic md:text-[64px]">Fjording</h1>
+		<h1 class="font-display text-[45px] font-medium italic md:text-[64px]">Fjording</h1>
 		<StitchedCard class="w-full max-w-md" inner="flex flex-col items-center gap-5 text-center">
 			{#if data.notInvited}
 				<p class="text-[22px]">
@@ -28,7 +29,7 @@
 				<p class="text-[20px]">Sign in with your Hack Club account to see your projects.</p>
 				<a
 					href="/auth/login"
-					class="rounded-[15px] bg-sea px-5 py-3 text-[20px] leading-5 font-light text-white transition-colors hover:bg-slate focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sea"
+					class="rounded-[15px] border-2 border-neutral-200 bg-wood px-5 py-3 text-[20px] leading-5 font-light text-snow shadow-card transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brown-400"
 					>Sign in with Hack Club</a
 				>
 			{/if}
