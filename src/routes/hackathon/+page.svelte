@@ -4,6 +4,7 @@
 	import type { PageProps } from './$types';
 	import AdminNav from '#lib/AdminNav.svelte';
 	import PublicNav from './PublicNav.svelte';
+	import SubmitterStatus from '#lib/SubmitterStatus.svelte';
 	import './hackathon.css';
 
 	let { data }: PageProps = $props();
@@ -94,6 +95,11 @@
 				<p class="banner strip torn">{data.notice}</p>
 			{:else if data.participantLabel}
 				<p class="yourein strip torn">you're in, {data.participantLabel}. <a href="/hackathon/details">your details</a></p>
+			{/if}
+			{#if data.review?.actionNeeded}
+				<div class="status-wrap">
+					<SubmitterStatus view={data.review} />
+				</div>
 			{/if}
 			{#if data.showJoin}
 				<form class="join" method="POST" action="?/join">

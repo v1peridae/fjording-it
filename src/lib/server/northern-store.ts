@@ -1,5 +1,12 @@
 import { WINDOW_END, WINDOW_START } from '../coding-days.ts';
 import { ownProjectUpdateSql, ownSubmissionUpdateSql } from '../participant-edit.ts';
+import {
+	actionNeeded,
+	submitterNoteSql,
+	submitterView,
+	type SubmitterReview,
+	type SubmitterView
+} from '../submitter-status.ts';
 import { buildAdminHome } from '../admin-charts.ts';
 import type { ParticipantIdentity } from '../participant-identity.ts';
 import type { Sql } from './db.ts';
@@ -245,6 +252,22 @@ export async function ownSubmission(db: Sql, participantId: number, challenge = 
 		reviewCount: Number(row.review_count ?? 0),
 		airtableRecordId: typeof row.airtable_record_id === 'string' ? row.airtable_record_id : null
 	};
+}
+
+/** Change-request notes only. Approval, rejection, fraud, and other review notes stay off this query. */
+export async function ownSubmitterReviews(db: Sql, submissionId: number, status: string): Promise<SubmitterReview[]> {
+	const { rows } = await db.query(submitterNoteSql(), [submissionId, status]);
+	return rows.map((row) => ({
+		decision: String(row.decision),
+		note: typeof row.note === 'string' ? row.note : null
+	}));
+}
+
+export async function ownSubmitterView(db: Sql, participantId: number): Promise<SubmitterView | null> {
+	const mine = await ownSubmission(db, participantId);
+	if (!mine) return null;
+	const reviews = actionNeeded(mine.status) ? await ownSubmitterReviews(db, mine.id, mine.status) : [];
+	return submitterView(mine.stage, mine.status, reviews, mine.reviewCount);
 }
 
 export async function updateOwnProject(

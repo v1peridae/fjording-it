@@ -1004,6 +1004,23 @@ body:has(.hackathon) {
 	color: var(--ink);
 }
 
+.hackathon .banner.ask {
+	background: #8a2b1d;
+	color: var(--cream);
+}
+
+.hackathon .banner.ask a {
+	color: var(--cream);
+}
+
+.hackathon .status-wrap {
+	margin-top: 18px;
+}
+
+.hackathon .status-wrap .banner {
+	margin: 0;
+}
+
 .hackathon .hint {
 	font-family: var(--times);
 	font-size: 16px;

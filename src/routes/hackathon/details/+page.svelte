@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { hackatimeLinkMessage } from '#lib/hackatime-link.ts';
+	import SubmitterStatus from '#lib/SubmitterStatus.svelte';
 	import PublicNav from '../PublicNav.svelte';
 	import type { PageProps } from './$types';
 	import '../hackathon.css';
@@ -71,6 +72,9 @@
 		</div>
 	</header>
 	<main class="wrap formwrap">
+		{#if data.review}
+			<SubmitterStatus view={data.review} onDetails={true} />
+		{/if}
 		{#if data.notice}<p class="banner strip torn">{data.notice}</p>{/if}
 
 		<form class="formcard paper" method="POST" action="?/name">

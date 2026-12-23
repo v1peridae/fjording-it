@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { CHALLENGE_CLOSES, CHALLENGE_HOURS_HINT, CHALLENGE_SPAN } from '#lib/hackathon.ts';
 	import { displayName } from '#lib/participant-identity.ts';
+	import SubmitterStatus from '#lib/SubmitterStatus.svelte';
 	import type { PageProps } from './$types';
 	import PublicNav from '../PublicNav.svelte';
 	import '../hackathon.css';
@@ -95,7 +96,14 @@
 			</div>
 			<div><a class="back strip torn" href="/hackathon">← back to the hackathon</a></div>
 			<h1>ship your project</h1>
-			{#if data.shippedAlready}
+			{#if data.review}
+				<div class="status-wrap">
+					<SubmitterStatus view={data.review} />
+					{#if !data.review.actionNeeded}
+						<p class="sub strip torn"><a href="/hackathon/details">your details</a></p>
+					{/if}
+				</div>
+			{:else if data.shippedAlready}
 				<p class="sub strip torn">
 					{data.entryLocked ?? 'you already shipped.'}
 					<a href="/hackathon/details"> your details</a>
