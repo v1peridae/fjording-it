@@ -243,6 +243,11 @@ test('the migration creates tables and does not remove them', () => {
 	assert.match(allTime, /all_time_seconds/);
 	assert.doesNotMatch(allTime, /\bdelete\s+from\b/i);
 	assertCreateOnly('011_all_time_seconds.sql', allTime);
+	const payouts = readFileSync(new URL('../migrations/012_reviewer_payouts.sql', import.meta.url), 'utf8');
+	assert.match(payouts, /CREATE TABLE IF NOT EXISTS reviewer_payouts/);
+	assert.match(payouts, /amount_cents/);
+	assert.doesNotMatch(payouts, /\bdelete\s+from\b/i);
+	assertCreateOnly('012_reviewer_payouts.sql', payouts);
 	assert.equal(northernIsPublic('true'), true);
 	assert.equal(northernIsPublic('false'), true);
 	assert.equal(northernIsPublic(undefined), true);

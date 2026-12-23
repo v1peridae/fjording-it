@@ -1105,3 +1105,81 @@ export async function loadAdminHome(db: Sql) {
 		synced: outboxCount('synced')
 	});
 }
+
+export async function reviewerAllTimeCounts(db: Sql) {
+	const { rows } = await db.query(
+		`SELECT lower(reviewer_email) AS reviewer_email, count(*)::int AS review_count
+		 FROM submission_reviews
+		 GROUP BY lower(reviewer_email)`
+	);
+	return rows.map((row) => ({
+		email: String(row.reviewer_email),
+		reviewCount: Number(row.review_count)
+	}));
+}
+
+export async function reviewerPaidTotals(db: Sql) {
+	const { rows } = await db.query(
+		`SELECT lower(reviewer_email) AS reviewer_email, COALESCE(SUM(amount_cents), 0)::int AS paid_cents
+		 FROM reviewer_payouts
+		 GROUP BY lower(reviewer_email)`
+	);
+	return rows.map((row) => ({
+		email: String(row.reviewer_email),
+		paidCents: Number(row.paid_cents)
+	}));
+}
+
+export async function reviewerPayBalance(db: Sql, email: string) {
+	const normalized = email.trim().toLowerCase();
+	const [reviews, paid] = await Promise.all([
+		db.query(`SELECT count(*)::int AS n FROM submission_reviews WHERE lower(reviewer_email) = $1`, [normalized]),
+		db.query(`SELECT COALESCE(SUM(amount_cents), 0)::int AS n FROM reviewer_payouts WHERE lower(reviewer_email) = $1`, [
+			normalized
+		])
+	]);
+	return {
+		email: normalized,
+		allTimeReviews: Number(reviews.rows[0]?.n ?? 0),
+		paidCents: Number(paid.rows[0]?.n ?? 0)
+	};
+}
+
+export async function listReviewerPayouts(db: Sql, limit = 50) {
+	const { rows } = await db.query(
+		`SELECT id, reviewer_email, amount_cents, note, recorded_by, created_at
+		 FROM reviewer_payouts
+		 ORDER BY created_at DESC, id DESC
+		 LIMIT $1`,
+		[limit]
+	);
+	return rows.map((row) => ({
+		id: Number(row.id),
+		reviewerEmail: String(row.reviewer_email),
+		amountCents: Number(row.amount_cents),
+		note: typeof row.note === 'string' ? row.note : '',
+		recordedBy: String(row.recorded_by),
+		createdAt: new Date(String(row.created_at)).toISOString()
+	}));
+}
+
+export async function recordReviewerPayout(
+	db: Sql,
+	input: { reviewerEmail: string; amountCents: number; note: string | null; recordedBy: string }
+) {
+	const { rows } = await db.query(
+		`INSERT INTO reviewer_payouts (reviewer_email, amount_cents, note, recorded_by)
+		 VALUES ($1, $2, $3, $4)
+		 RETURNING id, reviewer_email, amount_cents, note, recorded_by, created_at`,
+		[input.reviewerEmail, input.amountCents, input.note, input.recordedBy]
+	);
+	const row = rows[0] ?? {};
+	return {
+		id: Number(row.id),
+		reviewerEmail: String(row.reviewer_email),
+		amountCents: Number(row.amount_cents),
+		note: typeof row.note === 'string' ? row.note : '',
+		recordedBy: String(row.recorded_by),
+		createdAt: new Date(String(row.created_at)).toISOString()
+	};
+}

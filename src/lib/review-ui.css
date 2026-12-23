@@ -197,13 +197,21 @@
   padding:1px 6px;
   background:var(--kiwi);
   color:var(--ink);
-}.review-ui .tab-btn.active .cnt{background:var(--kiwi);color:var(--ink)}.review-ui .controls-inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.review-ui .controls-inline label{font-family:times;font-size:15px;white-space:nowrap}.review-ui .controls-inline select, .review-ui .controls-inline input[type="search"]{
+}.review-ui .tab-btn.active .cnt{background:var(--kiwi);color:var(--ink)}.review-ui .controls-inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.review-ui .controls-inline label{font-family:times;font-size:15px;white-space:nowrap}.review-ui .controls-inline select, .review-ui .controls-inline input[type="search"], .review-ui .controls-inline input[type="date"]{
   height:40px;
   border:2px solid var(--ink);
   background:var(--cream);
   color:var(--ink);
   padding:4px 10px;
   font-size:17px;
+}.review-ui .pay-summary{margin:0 0 12px;font-size:18px;color:var(--ink)}.review-ui .pay-summary strong{font-weight:400;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}.review-ui .money{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;white-space:nowrap}.review-ui .payout-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;min-width:220px}.review-ui .payout-form label{display:flex;flex-direction:column;gap:3px;font-family:times;font-size:14px;color:var(--ink);min-width:88px}.review-ui .payout-form input[type="text"]{
+  width:100%;
+  min-width:88px;
+  border:2px solid var(--ink);
+  background:var(--cream);
+  color:var(--ink);
+  padding:6px 8px;
+  font-size:16px;
 }.review-ui .controls-inline input[type="search"]{min-width:250px}.review-ui .flag-list{display:flex;gap:6px;flex-wrap:wrap}.review-ui .proj-link{font-family:pirate,serif;font-weight:700;font-size:20px;text-decoration:none;border-bottom:2px solid var(--ink);white-space:nowrap}.review-ui .proj-link:hover{background:var(--kiwi)}.review-ui .crumbs{
   display:flex;
   justify-content:space-between;
