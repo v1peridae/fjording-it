@@ -5,6 +5,7 @@ import { formatHours } from '#lib/server/hackatime.ts';
 import { appDatabase, databaseConfigured } from '#lib/server/app-db.ts';
 import { refreshPerson } from '#lib/server/coding-dau.ts';
 import {
+	ownSubmitterView,
 	participantProject,
 	peopleAtFiveHours,
 	readAllTimeSeconds
@@ -23,10 +24,12 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 	let hours: string | null = null;
 	let hoursUnknown = false;
 	let linked = false;
+	let review = null;
 	if (databaseConfigured()) {
 		const db = await appDatabase();
 		const project = await participantProject(db, participant.id).catch(() => null);
 		linked = Boolean(project);
+		review = await ownSubmitterView(db, participant.id).catch(() => null);
 		if (project) {
 			await refreshPerson(
 				db,
@@ -52,6 +55,7 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 		hoursUnknown,
 		linked,
 		hoursHint: CHALLENGE_HOURS_HINT,
+		review,
 		now: Date.now(),
 		initial: timeUntilDeadline(new Date())
 	};

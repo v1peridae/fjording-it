@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { timeUntilDeadline } from '#lib/hackathon.ts';
+	import SubmitterStatus from '#lib/SubmitterStatus.svelte';
 	import PublicNav from '../PublicNav.svelte';
 	import type { PageProps } from './$types';
 	import '../hackathon.css';
@@ -46,7 +47,14 @@
 		</div>
 	</header>
 	<main class="wrap formwrap">
+		{#if data.review}
+			<SubmitterStatus view={data.review} />
+		{/if}
 		<section class="formcard paper you-card">
+			{#if data.review}
+				<p class="k">your submission</p>
+				<p class="v">{data.review.label}</p>
+			{/if}
 			<p class="k">people at 5 hours</p>
 			<p class="v">{data.reached === 0 ? 'nobody has 5 hours yet' : data.reached}</p>
 			<p class="k">time left</p>

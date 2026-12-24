@@ -16,6 +16,7 @@ import {
 	isUniqueViolation,
 	NORTHERN_SLUG,
 	ownSubmission,
+	ownSubmitterView,
 	participantProject,
 	readAllTimeSeconds,
 	readHackatimeConnection
@@ -59,12 +60,13 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 	let tracker: { hours: string; eligible: boolean; unknown: boolean } | null = null;
 
 	let draft: { project: string; description: string; repo: string; demo: string } | null = null;
-	if (participant && databaseConfigured()) {
-		const db = await appDatabase();
+	const db = participant && databaseConfigured() ? await appDatabase().catch(() => null) : null;
+	if (db && participant) {
 		owned = await participantProject(db, participant.id).catch(() => null);
 		draft = await readSubmissionDraft(db, participant.id).catch(() => null);
 	}
-	const mine = participant && databaseConfigured() ? await ownSubmission(await appDatabase(), participant.id).catch(() => null) : null;
+	const mine = db && participant ? await ownSubmission(db, participant.id).catch(() => null) : null;
+	const review = db && participant && mine ? await ownSubmitterView(db, participant.id).catch(() => null) : null;
 	if (participant && configured && databaseConfigured()) {
 		try {
 			const live = await liveProjects(participant.email, tester);
@@ -132,7 +134,8 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 			: null,
 		storyLimit: STORY_LIMIT,
 		shippedAlready: Boolean(mine),
-		entryLocked: mine ? lockReason(mine.stage, mine.status) : null
+		entryLocked: mine ? lockReason(mine.stage, mine.status) : null,
+		review
 	};
 };
 

@@ -15,6 +15,7 @@ import {
 	HackatimeProjectTaken,
 	isUniqueViolation,
 	ownSubmission,
+	ownSubmitterView,
 	participantProject,
 	saveOwnName,
 	readAllTimeSeconds,
@@ -58,6 +59,7 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 		else challengeHours = formatHours(seconds);
 	}
 	const submission = db ? await ownSubmission(db, participant.id).catch(() => null) : null;
+	const review = db && submission ? await ownSubmitterView(db, participant.id).catch(() => null) : null;
 	const reason = submission ? lockReason(submission.stage, submission.status) : null;
 	const sessionSecret = privateEnv('ADMIN_SESSION_SECRET');
 	const ticket =
@@ -90,6 +92,7 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 		challengeHours,
 		hoursUnknown,
 		hoursHint: CHALLENGE_HOURS_HINT,
+		review,
 		notice:
 			saved === 'reopened'
 				? "saved. it's back at the start of review."

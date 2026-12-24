@@ -1,7 +1,7 @@
 import { hackathonNav } from '#lib/hackathon-nav.ts';
 import { displayName } from '#lib/participant-identity.ts';
 import { appDatabase, databaseConfigured } from '#lib/server/app-db.ts';
-import { challengeChoice, participantProject, setChallengeChoice } from '#lib/server/northern-store.ts';
+import { challengeChoice, ownSubmitterView, participantProject, setChallengeChoice } from '#lib/server/northern-store.ts';
 import { currentParticipant, northernPageAllowed, signOutParticipant } from '#lib/server/participant.ts';
 import { redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
@@ -20,11 +20,13 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 	const fromHome = url.searchParams.get('from') === '/';
 	let choice: 'in' | 'later' | null = null;
 	let hasProject = false;
+	let review = null;
 	if (participant && databaseConfigured()) {
 		try {
 			const db = await appDatabase();
 			choice = await challengeChoice(db, participant.id);
 			hasProject = Boolean(await participantProject(db, participant.id));
+			review = await ownSubmitterView(db, participant.id);
 			if (hasProject && choice !== 'in') {
 				await setChallengeChoice(db, participant.id, 'in');
 				choice = 'in';
@@ -43,6 +45,7 @@ export const load: PageServerLoad = async ({ cookies, setHeaders, url }) => {
 		needsOnboarding: choice === 'in' && !hasProject,
 		showJoin: Boolean(participant) && choice !== 'in' && !hasProject,
 		notice: url.searchParams.get('signin') === 'failed' ? "sign-in didn't work. try again." : null,
+		review,
 		now: Date.now()
 	};
 };
