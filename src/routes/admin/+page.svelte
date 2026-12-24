@@ -5,6 +5,7 @@
 	import Funnel from './Funnel.svelte';
 	import HomeCharts from './HomeCharts.svelte';
 	import ProgrammeStats from './ProgrammeStats.svelte';
+	import { formatUsd } from '#lib/reviewer-pay.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -281,8 +282,15 @@
 					<section class="card-cream" id="reviewer-stats">
 						<div class="sec-head">
 							<h2>reviewer stats</h2>
-							<span class="sub"><a href="/admin/reviewers">manage reviewers →</a></span>
+							<span class="sub"><a href="/admin/reviewers">manage reviewers &amp; payouts →</a></span>
 						</div>
+						<p class="pay-summary">
+							All-time pay at $0.50 per review:
+							<strong>{formatUsd(data.pay.earnedCents)}</strong> earned ·
+							<strong>{formatUsd(data.pay.paidCents)}</strong> paid ·
+							<strong>{formatUsd(data.pay.owedCents)}</strong> owed.
+							Date filter changes the review counts and earned-in-range column. Paid and owed stay all-time.
+						</p>
 						<form class="controls-inline" method="GET" style="margin-bottom:12px">
 							<label>from <input type="date" name="from" value={data.from} /></label>
 							<label>to <input type="date" name="to" value={data.to} /></label>
@@ -291,7 +299,7 @@
 						{#if data.people.length === 0}
 							<p>no reviewers yet</p>
 						{:else}
-							<div class="table-wrap">
+							<div class="table-wrap" style="margin-bottom:16px">
 								<table class="adm mobile-cards">
 									<thead>
 										<tr>
@@ -326,6 +334,30 @@
 												</td>
 												<td data-label="Median turnaround" class="mono">{person.median || '—'}</td>
 												<td data-label="Last active">{person.lastActive ? ago(person.lastActive) : '—'}</td>
+											</tr>
+										{/each}
+									</tbody>
+								</table>
+							</div>
+							<div class="table-wrap">
+								<table class="adm mobile-cards">
+									<thead>
+										<tr>
+											<th>Reviewer</th>
+											<th>Earned in range</th>
+											<th>All-time earned</th>
+											<th>Paid</th>
+											<th>Owed (all-time)</th>
+										</tr>
+									</thead>
+									<tbody>
+										{#each data.people as person (person.email)}
+											<tr>
+												<td data-label="Reviewer"><span class="mono">{person.email}</span></td>
+												<td data-label="Earned in range" class="money">{formatUsd(person.rangeEarnedCents)}</td>
+												<td data-label="All-time earned" class="money">{formatUsd(person.allTimeEarnedCents)}</td>
+												<td data-label="Paid" class="money">{formatUsd(person.paidCents)}</td>
+												<td data-label="Owed (all-time)" class="money">{formatUsd(person.owedCents)}</td>
 											</tr>
 										{/each}
 									</tbody>
