@@ -2,6 +2,7 @@
 	import { hackatimeLinkMessage } from '#lib/hackatime-link.ts';
 	import SubmitterStatus from '#lib/SubmitterStatus.svelte';
 	import PublicNav from '../PublicNav.svelte';
+	import Shore from '../Shore.svelte';
 	import type { PageProps } from './$types';
 	import '../hackathon.css';
 
@@ -49,36 +50,27 @@
 </svelte:head>
 
 <div class="hackathon submit-page">
-	<picture class="bg">
-		<source media="(max-width: 760px)" srcset="/hackathon/lauklines-3600.jpg" />
-		<img
-			src="/hackathon/lauklines-3600.jpg"
-			srcset="/hackathon/lauklines-2400.jpg 2400w, /hackathon/lauklines-3600.jpg 3600w"
-			sizes="100vw"
-			width="3600"
-			height="2400"
-			alt="northern lights over a fjord at lauklines, norway"
-		/>
-	</picture>
-	<div class="topbar torn-bottom">
-		<div class="wrap">
-			<PublicNav home="/hackathon" links={[{ href: '/hackathon#rules', label: 'rules' }, { href: '/hackathon/you', label: 'your challenge' }]} label={data.label} />
-		</div>
+	<div class="clouds" aria-hidden="true">
+		<img class="left" src="/clouds/cloud-left.webp" width="1040" height="156" alt="" />
+		<img class="right" src="/clouds/cloud-right.webp" width="809" height="147" alt="" />
+	</div>
+	<div class="topbar wrap">
+		<PublicNav home="/hackathon" links={[{ href: '/hackathon#rules', label: 'rules' }, { href: '/hackathon/you', label: 'your challenge' }]} label={data.label} />
 	</div>
 	<header class="submit-hero">
 		<div class="wrap">
 			<h1 class="ask">your details</h1>
-			<p class="sub strip torn">change your name, your project, or what you shipped. only yours.</p>
+			<p class="sub">change your name, your project, or what you shipped. only yours.</p>
 		</div>
 	</header>
 	<main class="wrap formwrap">
 		{#if data.review}
 			<SubmitterStatus view={data.review} onDetails={true} />
 		{/if}
-		{#if data.notice}<p class="banner strip torn">{data.notice}</p>{/if}
+		{#if data.notice}<p class="banner">{data.notice}</p>{/if}
 
-		<form class="formcard paper" method="POST" action="?/name">
-			{#if posted?.nameError}<p class="banner strip torn">{posted.nameError}</p>{/if}
+		<form class="formcard" method="POST" action="?/name">
+			{#if posted?.nameError}<p class="banner ask" role="alert">{posted.nameError}</p>{/if}
 			<div class="fields">
 				<div class="f">
 					<label for="nm">your name</label>
@@ -91,16 +83,16 @@
 				</div>
 			</div>
 			<div class="ship">
-				<button class="btn stampbtn inkstamp stamp" type="submit">save name</button>
+				<button class="btn" type="submit">save name</button>
 			</div>
 		</form>
 
 		{#if !data.project}
-			<section class="formcard paper">
+			<section class="formcard">
 				<p>you haven't set up a project yet. <a href="/hackathon/start">name one and link Hackatime</a>.</p>
 			</section>
 		{:else}
-			<form class="formcard paper" method="POST" action="?/entry" enctype="multipart/form-data">
+			<form class="formcard" method="POST" action="?/entry" enctype="multipart/form-data">
 				<p class="hint">
 					{#if data.hoursUnknown}
 						couldn't check your hackatime hours yet.
@@ -109,15 +101,15 @@
 					{/if}
 				</p>
 				{#if linkProblem}
-					<p class="banner strip torn">
+					<p class="banner">
 						{linkProblem}
 						{#if data.ticket}
 							<a href="/auth/hackatime?ticket={data.ticket}&from=details"> try again</a>
 						{/if}
 					</p>
 				{/if}
-				{#if posted?.entryError}<p class="banner strip torn">{posted.entryError}</p>{/if}
-				{#if locked}<p class="banner strip torn">{data.submission?.lockReason}</p>{/if}
+				{#if posted?.entryError}<p class="banner ask" role="alert">{posted.entryError}</p>{/if}
+				{#if locked}<p class="banner">{data.submission?.lockReason}</p>{/if}
 				<fieldset disabled={locked}>
 					<div class="fields">
 						<div class="f">
@@ -145,7 +137,7 @@
 								{#each projects as project (project.name)}
 									<label class="opt" class:sel={choice === project.name}>
 										<input type="radio" name="hackatime" value={project.name} checked={choice === project.name} onclick={() => (picked = project.name)} />
-										{project.name}{#if project.hours !== 'your project'} · {project.hours} all time{/if}
+										{project.name}{project.hours !== 'your project' ? ` · ${project.hours} all time` : ''}
 									</label>
 								{/each}
 								{#if projects.length === 0}
@@ -181,58 +173,12 @@
 						{/if}
 					</div>
 					<div class="ship">
-						<button class="btn stampbtn inkstamp stamp" type="submit">save details</button>
+						<button class="btn" type="submit">save details</button>
 						<p><a href="/hackathon/you">back to your challenge</a></p>
 					</div>
 				</fieldset>
 			</form>
 		{/if}
 	</main>
+	<Shore />
 </div>
-
-<style>
-	.fixed,
-	.hint {
-		display: block;
-		position: relative;
-		font-family: var(--times);
-		font-size: 22px;
-		line-height: 1.45;
-		margin: 0;
-	}
-
-	.fixed {
-		padding-bottom: 8px;
-	}
-
-	.hint {
-		margin-top: 28px;
-		font-size: 18px;
-	}
-
-	.hint a,
-	.formcard a {
-		color: inherit;
-	}
-
-	.shot {
-		display: block;
-		width: min(100%, 420px);
-		height: auto;
-		margin: 0 0 12px;
-		border: 1.5px solid var(--ink);
-	}
-
-	fieldset {
-		border: 0;
-		margin: 0;
-		padding: 0;
-		min-inline-size: 0;
-	}
-
-	form + form,
-	form + section,
-	.formcard + .formcard {
-		margin-top: 22px;
-	}
-</style>

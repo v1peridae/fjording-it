@@ -4,6 +4,7 @@
 	import SubmitterStatus from '#lib/SubmitterStatus.svelte';
 	import type { PageProps } from './$types';
 	import PublicNav from '../PublicNav.svelte';
+	import Shore from '../Shore.svelte';
 	import '../hackathon.css';
 
 	let { data, form }: PageProps = $props();
@@ -69,48 +70,38 @@
 </svelte:head>
 
 <div class="hackathon submit-page">
-	<picture class="bg">
-		<source media="(max-width: 760px)" srcset="/hackathon/lauklines-3600.jpg" />
-		<img
-			src="/hackathon/lauklines-3600.jpg"
-			srcset="/hackathon/lauklines-2400.jpg 2400w, /hackathon/lauklines-3600.jpg 3600w"
-			sizes="100vw"
-			width="3600"
-			height="2400"
-			alt="northern lights over a fjord at lauklines, norway"
-		/>
-	</picture>
-
-	<div class="topbar torn-bottom">
-		<div class="wrap">
-			<PublicNav home="/hackathon" {links} label={shipAs} />
-		</div>
+	<div class="clouds" aria-hidden="true">
+		<img class="left" src="/clouds/cloud-left.webp" width="1040" height="156" alt="" />
+		<img class="right" src="/clouds/cloud-right.webp" width="809" height="147" alt="" />
+	</div>
+	<div class="topbar wrap">
+		<PublicNav home="/hackathon" {links} label={shipAs} />
 	</div>
 
 	<header class="submit-hero">
 		<div class="wrap">
 			<div class="geese" aria-hidden="true">
-				<img class="g1" src="/hackathon/goose-1.png" alt="" />
-				<img class="g2" src="/hackathon/goose-2.png" alt="" />
-				<img class="g3" src="/hackathon/goose-3.png" alt="" />
+				<img class="g1" src="/hackathon/goose-1.webp" width="480" height="427" alt="" />
+				<img class="g2" src="/hackathon/goose-2.webp" width="480" height="390" alt="" />
+				<img class="g3" src="/hackathon/goose-3.webp" width="480" height="289" alt="" />
 			</div>
-			<div><a class="back strip torn" href="/hackathon">← back to the hackathon</a></div>
+			<div><a class="back" href="/hackathon">← back to the hackathon</a></div>
 			<h1>ship your project</h1>
 			{#if data.review}
 				<div class="status-wrap">
 					<SubmitterStatus view={data.review} />
 					{#if !data.review.actionNeeded}
-						<p class="sub strip torn"><a href="/hackathon/details">your details</a></p>
+						<p class="sub"><a href="/hackathon/details">your details</a></p>
 					{/if}
 				</div>
 			{:else if data.shippedAlready}
-				<p class="sub strip torn">
+				<p class="sub">
 					{data.entryLocked ?? 'you already shipped.'}
 					<a href="/hackathon/details"> your details</a>
 				</p>
 			{/if}
 			<div>
-				<p class="sub strip torn">
+				<p class="sub">
 					ship any software project, at least 5 hours long, with a playable url and a github link. {CHALLENGE_SPAN}.
 					{CHALLENGE_CLOSES}.
 				</p>
@@ -119,15 +110,15 @@
 	</header>
 
 	<main class="wrap formwrap">
-		<form class="formcard paper" method="POST" action="?/ship" enctype="multipart/form-data" oninput={keepDraft} onchange={keepDraft} onfocusout={flushDraft}>
+		<form class="formcard" method="POST" action="?/ship" enctype="multipart/form-data" oninput={keepDraft} onchange={keepDraft} onfocusout={flushDraft}>
 			{#if data.phase === 'early'}
-				<p class="banner strip torn">{CHALLENGE_SPAN} <span class="close">{CHALLENGE_CLOSES}</span></p>
+				<p class="banner">{CHALLENGE_SPAN} <span class="close">{CHALLENGE_CLOSES}</span></p>
 			{/if}
 			{#if data.shipped}
-				<p class="banner strip torn ok">shipped. we have it. it's in the review queue.</p>
+				<p class="banner ok">shipped. we have it. it's in the review queue.</p>
 			{/if}
 			{#if form?.error || data.notice}
-				<p class="banner strip torn">{form?.error ?? data.notice}</p>
+				<p class="banner" class:ask={form?.error} role={form?.error ? 'alert' : undefined}>{form?.error ?? data.notice}</p>
 			{/if}
 			<div class="formhead">
 				<h2>{data.participant ? 'your project' : 'sign in'}</h2>
@@ -143,8 +134,8 @@
 				<p class="hint">{CHALLENGE_HOURS_HINT}.</p>
 			{/if}
 			{#if !data.participant}
-				<p class="sub">sign in with hack club, then connect hackatime and pick a project.</p>
-				<p class="ship"><a class="btn stampbtn inkstamp stamp" href="/hackathon/auth/login?from=/hackathon/submit">sign in</a></p>
+				<p class="sub">sign in with Hack Club, then connect hackatime and pick a project.</p>
+				<p class="ship"><a class="btn" href="/hackathon/auth/login?from=/hackathon/submit">sign in</a></p>
 			{:else}
 			<fieldset disabled={!data.allowed}>
 				<div class="fields">
@@ -213,7 +204,7 @@
 					</div>
 				</div>
 				<div class="ship">
-					<button class="btn stampbtn inkstamp stamp" type="submit" disabled={!data.allowed}>ship it</button>
+					<button class="btn" type="submit" disabled={!data.allowed}>ship it</button>
 					<p>
 						{#if !data.allowed && data.phase === 'closed'}
 							that's a wrap
@@ -228,5 +219,5 @@
 			{/if}
 		</form>
 	</main>
-	<div class="foot-space" aria-hidden="true"></div>
+	<Shore />
 </div>

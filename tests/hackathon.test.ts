@@ -5,6 +5,7 @@ import {
 	CHALLENGE_CLOSES,
 	CHALLENGE_ENDS,
 	CHALLENGE_SPAN,
+	challengeDays,
 	countdownAt,
 	hackathonAllowed,
 	hackathonDeadline,
@@ -89,4 +90,32 @@ test('a session handle is shown only when the cookie actually has one', async ()
 
 	const tagged = await seal({ email: 'johnny@hackclub.com', exp: 10_000, handle: '@johnny' }, SECRET);
 	assert.equal((await openSessionClaims(tagged, SECRET, 1_000))?.handle, '@johnny');
+});
+
+test('the day strip covers kickoff through closing day, in ET', () => {
+	const running = challengeDays(new Date('2026-12-11T21:18:00.000Z'));
+	assert.equal(running.length, 21);
+	assert.deepEqual(running[0], { month: 'nov', day: 26, state: 'done' });
+	assert.deepEqual(running.at(-1), { month: 'dec', day: 16, state: 'ahead' });
+	assert.deepEqual(
+		running.filter((day) => day.state === 'today').map((day) => day.day),
+		[11]
+	);
+
+	// 04:30 UTC on Dec 12 is still Dec 11 in New York.
+	assert.equal(challengeDays(new Date('2026-12-12T04:30:00.000Z')).find((day) => day.state === 'today')?.day, 11);
+
+	assert.ok(challengeDays(new Date('2026-11-20T12:00:00.000Z')).every((day) => day.state === 'ahead'));
+	assert.equal(challengeDays(new Date(hackathonDeadline().getTime() - 60_000)).at(-1)?.state, 'today');
+	assert.ok(challengeDays(hackathonDeadline()).every((day) => day.state === 'done'));
+});
+
+test('a midnight close ends the strip on the day before', () => {
+	const days = challengeDays(
+		new Date('2026-12-01T12:00:00.000Z'),
+		{ year: 2026, month: 11, day: 26, hour: 21, minute: 0 },
+		{ year: 2026, month: 12, day: 14, hour: 0, minute: 0 }
+	);
+	assert.equal(days.length, 18);
+	assert.equal(days.at(-1)?.day, 13);
 });

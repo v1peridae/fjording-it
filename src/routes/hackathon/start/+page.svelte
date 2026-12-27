@@ -2,6 +2,7 @@
 	import { hackatimeLinkMessage } from '#lib/hackatime-link.ts';
 	import { allHackatimeProjects } from '#lib/hackatime-projects.ts';
 	import PublicNav from '../PublicNav.svelte';
+	import Shore from '../Shore.svelte';
 	import type { PageProps } from './$types';
 	import '../hackathon.css';
 
@@ -29,34 +30,25 @@
 </svelte:head>
 
 <div class="hackathon submit-page">
-	<picture class="bg">
-		<source media="(max-width: 760px)" srcset="/hackathon/lauklines-3600.jpg" />
-		<img
-			src="/hackathon/lauklines-3600.jpg"
-			srcset="/hackathon/lauklines-2400.jpg 2400w, /hackathon/lauklines-3600.jpg 3600w"
-			sizes="100vw"
-			width="3600"
-			height="2400"
-			alt="northern lights over a fjord at lauklines, norway"
-		/>
-	</picture>
-	<div class="topbar torn-bottom">
-		<div class="wrap">
-			<PublicNav home="/hackathon" links={[{ href: '/hackathon#rules', label: 'rules' }]} label={data.label} />
-		</div>
+	<div class="clouds" aria-hidden="true">
+		<img class="left" src="/clouds/cloud-left.webp" width="1040" height="156" alt="" />
+		<img class="right" src="/clouds/cloud-right.webp" width="809" height="147" alt="" />
+	</div>
+	<div class="topbar wrap">
+		<PublicNav home="/hackathon" links={[{ href: '/hackathon#rules', label: 'rules' }]} label={data.label} />
 	</div>
 	<header class="submit-hero">
 		<div class="wrap">
 			<h1>name your project</h1>
-			<p class="sub strip torn">one project, linked to Hackatime. you can do this later.</p>
+			<p class="sub">one project, linked to Hackatime. you can do this later.</p>
 		</div>
 	</header>
 	<main class="wrap formwrap">
-		<form class="formcard paper" method="POST">
-			{#if data.notice}<p class="banner strip torn">{data.notice}</p>{/if}
-			{#if form?.error}<p class="banner strip torn">{form.error}</p>{/if}
+		<form class="formcard" method="POST">
+			{#if data.notice}<p class="banner">{data.notice}</p>{/if}
+			{#if form?.error}<p class="banner ask" role="alert">{form.error}</p>{/if}
 			{#if linkProblem}
-				<p class="banner strip torn">
+				<p class="banner">
 					{linkProblem}
 					{#if data.ticket}
 						<a href="/auth/hackatime?ticket={data.ticket}&from=start"> try again</a>
@@ -107,9 +99,10 @@
 				</div>
 			</div>
 			<div class="ship">
-				<button class="btn stampbtn inkstamp stamp" type="submit">save project</button>
+				<button class="btn" type="submit">save project</button>
 				<p><a href="/hackathon/you">do this later</a></p>
 			</div>
 		</form>
 	</main>
+	<Shore />
 </div>

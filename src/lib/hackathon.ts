@@ -107,3 +107,36 @@ export function countdownAt(now: Date, start = hackathonKickoff(), end = hackath
 		minutes: pad(Math.floor((seconds % 3600) / 60))
 	};
 }
+
+export type ChallengeDay = { month: string; day: number; state: 'done' | 'today' | 'ahead' };
+
+const DAY_MS = 86_400_000;
+
+/** One entry per ET calendar day the challenge touches, kickoff day through closing day. */
+export function challengeDays(now: Date, start = KICKOFF, end = DEADLINE): ChallengeDay[] {
+	const first = Date.UTC(start.year, start.month - 1, start.day);
+	// A midnight close belongs to the day before it.
+	const midnight = end.hour === 0 && end.minute === 0;
+	const last = Date.UTC(end.year, end.month - 1, end.day) - (midnight ? DAY_MS : 0);
+
+	const parts = new Intl.DateTimeFormat('en-US', {
+		timeZone: ET,
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit'
+	}).formatToParts(now);
+	const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value);
+	const today = Date.UTC(get('year'), get('month') - 1, get('day'));
+	const closed = now.getTime() >= zonedWallTime(end).getTime();
+
+	const days: ChallengeDay[] = [];
+	for (let at = first; at <= last; at += DAY_MS) {
+		const date = new Date(at);
+		days.push({
+			month: MONTHS[date.getUTCMonth()] ?? '',
+			day: date.getUTCDate(),
+			state: closed || at < today ? 'done' : at === today ? 'today' : 'ahead'
+		});
+	}
+	return days;
+}

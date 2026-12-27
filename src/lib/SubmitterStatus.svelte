@@ -5,7 +5,7 @@
 </script>
 
 {#if view.actionNeeded}
-	<aside class="banner strip torn ask" role="status">
+	<aside class="banner ask" role="status">
 		<p class="ask-line">{view.ask}</p>
 		{#if view.note}
 			<p class="ask-note">{view.note}</p>
@@ -19,7 +19,7 @@
 		</p>
 	</aside>
 {:else}
-	<p class="banner strip torn status-line" role="status">{view.label}</p>
+	<p class="banner status-line" role="status">{view.label}</p>
 {/if}
 
 <style>
@@ -31,6 +31,10 @@
 		color: inherit;
 	}
 
+	.ask-line {
+		font-weight: 700;
+	}
+
 	.ask-note,
 	.ask-how {
 		margin-top: 10px;
@@ -38,7 +42,6 @@
 
 	.ask-how a {
 		color: inherit;
-		border-bottom: 2px solid var(--kiwi);
-		text-decoration: none;
+		text-underline-offset: 0.18em;
 	}
 </style>

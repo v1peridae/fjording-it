@@ -1,1219 +1,1063 @@
-/* fjording it /hackathon. torn and perforated paper only: no shadows, gradients, or glows. */
+/*
+ * The Northern Challenge pages, in the participant app's look: a pale lichen
+ * ground, one night panel sewn with aurora thread, painted cliffs at the foot.
+ */
+
+@font-face {
+	font-family: 'Fjording Display';
+	src: url('/fonts/Fraunces-wght.woff2') format('woff2');
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Fjording Display';
+	src: url('/fonts/Fraunces-wght-italic.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Fjording Text';
+	src: url('/fonts/AveriaSerifLibre-400.woff2') format('woff2');
+	font-weight: 400;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Fjording Text';
+	src: url('/fonts/AveriaSerifLibre-700.woff2') format('woff2');
+	font-weight: 700;
+	font-display: swap;
+}
 
 body:has(.hackathon) {
-	background: #0d1526 none;
-	background-image: none;
+	background: #ecece6 none;
 }
 
 .hackathon {
-	--night: #0d1526;
-	--ink: #07160a;
-	--cream: #f9f3d5;
-	--kiwi: #7ba35a;
-	--teal: #2fb3a0;
-	--violet: #6b5294;
-	--wrap: 1200px;
-	--display: 'Noailles Pirate 3D', serif;
-	--body: 'Noailles Pirate', serif;
-	--times: 'Noailles Times', serif;
+	--page: #ecece6;
+	--card: #f6f6f5;
+	--edge: #dedfcb;
+	--ink: #011628;
+	--quiet: #3d4c58;
+	--night: #011628;
+	--snow: #f6f6f5;
+	--forest: #13602f;
+	--water: #69bbbc;
+	--aurora: #7fd8b0;
+	--glacier: #c8e2e8;
+	--sea: #2f7f8f;
+	--rust: #8a2b1d;
+	--display: 'Fjording Display', 'Fjording Text', serif;
+	--body: 'Fjording Text', serif;
+	--gutter: clamp(20px, 5.6vw, 80px);
 	position: relative;
-	overflow: hidden;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
 	min-height: 100vh;
 	min-height: 100dvh;
-	background: var(--night);
-	color: var(--cream);
+	overflow-x: clip;
+	background: var(--page);
+	color: var(--ink);
+	caret-color: var(--forest);
+	accent-color: var(--forest);
 	font-family: var(--body);
-	font-size: 25px;
-	line-height: 1.35;
+	font-size: 20px;
+	line-height: 1.4;
 	-webkit-font-smoothing: antialiased;
+}
+
+.hackathon ::selection {
+	background: rgb(105 187 188 / 0.6);
+	color: var(--ink);
 }
 
 .hackathon a {
 	color: inherit;
+	text-decoration-line: underline;
+	text-decoration-thickness: from-font;
+	text-underline-offset: 0.18em;
 }
 
-.hackathon a:focus-visible {
-	outline: 2px solid var(--cream);
+.hackathon :is(a, button, input, textarea, .drop, .opt):focus-visible,
+.hackathon .drop:has(:focus-visible),
+.hackathon .opt:has(:focus-visible) {
+	outline: 2px solid var(--forest);
 	outline-offset: 3px;
 }
 
-.hackathon .wrap {
-	max-width: var(--wrap);
-	margin: 0 auto;
-	padding: 0 40px;
-	position: relative;
+.hackathon :is(.banner, .staffbar) :focus-visible {
+	outline-color: var(--snow);
+}
+
+.hackathon p,
+.hackathon h1,
+.hackathon h2,
+.hackathon dl,
+.hackathon dd {
+	margin: 0;
 }
 
 .hackathon h1,
 .hackathon h2 {
 	font-family: var(--display);
-	font-weight: 400;
+	font-weight: 500;
+	letter-spacing: -0.015em;
+	text-wrap: balance;
 }
 
 .hackathon h2 {
-	font-size: 58px;
-	line-height: 1;
-	margin: 0 0 6px;
-}
-
-.hackathon > .bg {
-	position: absolute;
-	inset: 0;
-	z-index: 0;
-	margin: 0;
-}
-
-.hackathon > .bg img {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	max-width: none;
-	object-fit: cover;
-	object-position: 50% 100%;
-}
-
-.hackathon > :not(.bg) {
-	position: relative;
-	z-index: 1;
-}
-
-.hackathon .topbar {
-	position: relative;
-	z-index: 5;
-	background: var(--ink);
-	padding-bottom: 12px;
-	margin-bottom: -14px;
-}
-
-.hackathon nav {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 20px;
-	padding: 14px 0;
-}
-
-.hackathon nav .mini {
-	font-family: var(--display);
-	font-size: 30px;
-	text-decoration: none;
-	white-space: nowrap;
-}
-
-.hackathon nav .right {
-	display: flex;
-	align-items: center;
-	gap: 26px;
-}
-
-.hackathon nav ul {
-	display: flex;
-	align-items: center;
-	gap: 24px;
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	font-size: 21px;
-}
-
-.hackathon nav ul a {
-	text-decoration: none;
-	border-bottom: 2px solid var(--kiwi);
-}
-
-.hackathon .soon {
-	display: inline-flex;
-	align-items: baseline;
-	gap: 8px;
-	cursor: default;
+	font-size: clamp(32px, 3.6vw, 48px);
 	line-height: 1.05;
 }
 
-.hackathon .soon .word {
-	border-bottom: 2px solid var(--kiwi);
+.hackathon .wrap {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1440px;
+	margin-inline: auto;
+	padding-inline: var(--gutter);
 }
 
-.hackathon .soon .note {
-	font-family: var(--times);
-	font-size: 15px;
-	color: var(--kiwi);
-	white-space: nowrap;
-}
-
-.hackathon .tagwrap {
-	display: inline-flex;
-	align-items: center;
-	transform: rotate(-3deg);
-}
-
-.hackathon .tagwrap .string {
-	width: 30px;
-	height: 22px;
-	margin-right: -6px;
+/* Embroidered edge. The thread is a mask, so its colour is just --thread. */
+.hackathon .card .sewn,
+.hackathon .stipend .sewn,
+.hackathon .formcard {
 	position: relative;
-	z-index: 1;
+	isolation: isolate;
 }
 
-.hackathon .tag {
-	position: relative;
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	background: var(--cream);
-	color: var(--ink);
-	font-size: 19px;
-	line-height: 1.1;
-	padding: 5px 14px 5px 26px;
-	white-space: nowrap;
-	clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 calc(100% - 9px), 0 9px);
-}
-
-.hackathon .tag::before {
+.hackathon .card .sewn::before,
+.hackathon .stipend .sewn::before,
+.hackathon .formcard::before {
 	content: '';
 	position: absolute;
-	left: 9px;
-	top: 50%;
-	width: 8px;
-	height: 8px;
-	margin-top: -4px;
-	border-radius: 50%;
+	inset: var(--inset, 0);
+	z-index: -1;
+	padding-block: 16px;
+	pointer-events: none;
+	background: var(--thread, var(--forest));
+	mask-image: var(--h, url('/hackathon/stitch-x-h.svg')), var(--h, url('/hackathon/stitch-x-h.svg')), var(--v, url('/hackathon/stitch-x-v.svg')),
+		var(--v, url('/hackathon/stitch-x-v.svg'));
+	mask-size: 64px 16px, 64px 16px, 16px 64px, 16px 64px;
+	mask-position: left top, left bottom, left top, right top;
+	mask-repeat: round no-repeat, round no-repeat, no-repeat round, no-repeat round;
+	mask-origin: border-box, border-box, content-box, content-box;
+	mask-clip: border-box, border-box, content-box, content-box;
+}
+
+/* Buttons */
+.hackathon .btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 56px;
+	padding: 10px 30px 12px;
+	border: 2px solid var(--ink);
+	border-radius: 16px;
 	background: var(--ink);
-}
-
-.hackathon .tag .t {
-	font-family: var(--times);
-	font-size: 15px;
-}
-
-.hackathon .tag b {
-	font-weight: 400;
-	font-size: 20px;
-}
-
-.hackathon .strip {
-	display: inline-block;
-	background: var(--ink);
-	color: var(--cream);
-	padding: 20px 30px 22px;
-}
-
-.hackathon .strip h2 {
-	margin: 0;
-}
-
-.hackathon .hero {
-	padding: 70px 0 120px;
+	color: var(--snow);
+	font-family: var(--display);
+	font-size: 24px;
+	font-weight: 500;
+	line-height: 1.1;
 	text-align: center;
+	text-decoration-line: none;
+	cursor: pointer;
+	transition: background-color 160ms, color 160ms, border-color 160ms;
+}
+
+.hackathon .btn:hover {
+	border-color: var(--forest);
+	background: var(--forest);
+}
+
+.hackathon .btn.quiet {
+	background: transparent;
+	color: var(--ink);
+}
+
+.hackathon .btn.quiet:hover {
+	background: var(--forest);
+	color: var(--snow);
+}
+
+.hackathon .btn:disabled {
+	border-color: var(--quiet);
+	background: transparent;
+	color: var(--quiet);
+	cursor: not-allowed;
+}
+
+/* Top of the page */
+.hackathon .staffbar {
+	padding-bottom: 8px;
+	background: var(--night);
+}
+
+.hackathon .sky {
+	position: relative;
+}
+
+.hackathon .clouds {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: -1;
+	height: 460px;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.hackathon .clouds img {
+	position: absolute;
+	height: auto;
+	max-width: none;
+}
+
+.hackathon .clouds .left {
+	top: 250px;
+	left: -15.8%;
+	width: max(72.2%, 620px);
+}
+
+.hackathon .clouds .right {
+	top: 120px;
+	left: 60%;
+	width: max(56.2%, 480px);
+}
+
+.hackathon .topbar {
+	padding-top: clamp(16px, 2.6vw, 36px);
+}
+
+.hackathon .topbar nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 32px;
+	font-family: var(--display);
+}
+
+.hackathon .topbar nav .mini {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font-size: clamp(30px, 2.8vw, 40px);
+	font-style: italic;
+	font-weight: 500;
+	line-height: 1.2;
+	text-decoration-line: none;
+	white-space: nowrap;
+}
+
+.hackathon .topbar nav .right {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 24px;
+	font-size: 21px;
+}
+
+.hackathon .topbar nav ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 26px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.hackathon .topbar nav li a,
+.hackathon .topbar nav .signout {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	text-decoration-line: none;
+}
+
+.hackathon .topbar nav li a:hover,
+.hackathon .topbar nav .signout:hover {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+}
+
+.hackathon .topbar nav [aria-current='page'],
+.hackathon .topbar nav [aria-current='page']:hover {
+	text-decoration: underline wavy;
+	text-decoration-thickness: 2px;
+	text-decoration-skip-ink: none;
+	text-underline-offset: 0.24em;
+}
+
+.hackathon .topbar nav .tag {
+	padding-left: 24px;
+	border-left: 2px solid var(--edge);
+	font-family: var(--body);
+	font-size: 17px;
+	overflow-wrap: anywhere;
+}
+
+.hackathon .topbar nav .tag .t {
+	color: var(--quiet);
+}
+
+.hackathon .topbar nav .signout {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-size: 17px;
+	cursor: pointer;
+}
+
+/* Hero */
+.hackathon .hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: end;
+	padding-top: clamp(20px, 3.4vw, 52px);
+}
+
+.hackathon .hero > * {
+	grid-column: 1 / -1;
+}
+
+.hackathon .hero .lead {
+	grid-column: 1;
+}
+
+.hackathon .hero h1 {
+	font-size: clamp(50px, 7.4vw, 96px);
+	line-height: 0.96;
+	letter-spacing: -0.025em;
+}
+
+.hackathon .hero h1 span {
+	display: block;
+	font-style: italic;
+}
+
+.hackathon .hero .mark {
+	margin-top: 14px;
+	font-family: var(--display);
+	font-size: 22px;
+	font-style: italic;
+}
+
+.hackathon .hero .mark span::before {
+	content: '×';
+	margin-inline: 6px 10px;
+	color: var(--forest);
+	font-style: normal;
+}
+
+.hackathon .hero .geese {
+	grid-column: 2;
+	align-self: center;
 }
 
 .hackathon .geese {
 	display: flex;
-	justify-content: center;
 	align-items: flex-end;
-	gap: 70px;
-	height: 190px;
-	margin: 0 auto 6px;
+	gap: clamp(8px, 1.8vw, 26px);
 }
 
 .hackathon .geese img {
+	width: clamp(64px, 11.4vw, 164px);
 	height: auto;
-	display: block;
 	max-width: none;
 }
 
-.hackathon .geese .g1 {
-	width: 190px;
-	transform: rotate(-3deg);
-}
-
 .hackathon .geese .g2 {
-	width: 200px;
-	margin-bottom: 30px;
+	margin-bottom: 3.6vw;
 }
 
 .hackathon .geese .g3 {
-	width: 150px;
-	margin-bottom: 62px;
-	transform: rotate(-5deg);
+	width: clamp(52px, 9vw, 130px);
+	margin-bottom: 7.4vw;
 }
 
-.hackathon .mark {
-	position: relative;
-	display: inline-block;
-	text-align: left;
+.hackathon .hero .pitch {
+	max-width: 46ch;
+	margin-top: 22px;
+	font-size: clamp(20px, 1.8vw, 25px);
+	line-height: 1.35;
+	text-wrap: pretty;
 }
 
-.hackathon .hero .mark h1 {
-	font-family: var(--display);
-	font-weight: 400;
-	font-size: 200px;
-	line-height: 1;
-	margin: 0;
-	white-space: nowrap;
-	text-decoration: underline;
-	text-decoration-thickness: from-font;
-	text-underline-position: from-font;
-	text-decoration-skip-ink: none;
+.hackathon .yourein,
+.hackathon .remind {
+	margin-top: 18px;
+	font-size: 20px;
 }
 
-.hackathon .hero .mark .hc {
-	position: absolute;
-	right: 10px;
-	bottom: -40px;
-	font-family: var(--times);
-	font-size: 32px;
-	letter-spacing: -0.05em;
+.hackathon .yourein + .remind {
+	margin-top: 4px;
 }
 
-.hackathon .subline {
-	display: inline-block;
-	margin-top: 58px;
-	padding: 12px 30px 16px;
-	font-family: var(--display);
-	font-size: 50px;
-	line-height: 1;
-	color: var(--cream);
+.hackathon .status-wrap,
+.hackathon .join {
+	margin-top: 18px;
 }
 
-.hackathon .pitch {
-	max-width: min(42rem, 100%);
-	margin: 22px 0 0;
-	font-size: 26px;
-	line-height: 1.3;
-	text-align: center;
-	text-wrap: balance;
-	color: var(--cream);
+/* The night panel: the clock, the way in, and every day of the challenge sewn along its base. */
+.hackathon .night {
+	margin-top: clamp(24px, 2.8vw, 40px);
+	padding: clamp(8px, 1.1vw, 16px);
+	border-radius: 24px;
+	background: var(--night);
+	color: var(--snow);
 }
 
-.hackathon .row {
+.hackathon .night .sewn {
 	display: grid;
-	grid-template-columns: repeat(2, 340px);
-	justify-content: center;
-	gap: 32px;
-	margin-top: 86px;
-	align-items: stretch;
-	text-align: center;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 26px 44px;
+	padding: clamp(14px, 1.8vw, 26px) clamp(10px, 2vw, 30px) clamp(10px, 1.2vw, 18px);
+	border: 16px solid transparent;
+	border-image: url('/stitch/aurora-frame.png') 64 / 16px round;
+	background: url('/sky/stars.svg') left top / 960px auto repeat padding-box;
 }
 
-.hackathon .row > * {
-	height: 170px;
+/* Text sits on plain night, so no star lands on a letter. */
+.hackathon .night :is(.clock, .days, .when) {
+	background: var(--night);
+}
+
+@media (min-width: 1320px) {
+	.hackathon .night .sewn {
+		background:
+			url('/sky/karlsvogna.svg') right 26.5% top 22px / 180px auto no-repeat padding-box,
+			url('/sky/stars.svg') left top / 960px auto repeat padding-box;
+	}
+}
+
+.hackathon .clock .lbl {
+	font-family: var(--display);
+	font-size: 23px;
+	font-style: italic;
+	line-height: 1.2;
+	color: var(--aurora);
+}
+
+.hackathon .clock .count {
+	display: flex;
+	gap: 22px;
+	margin-top: 2px;
+	font-family: var(--display);
+	font-size: clamp(50px, 5.4vw, 76px);
+	font-weight: 500;
+	font-variant-numeric: lining-nums tabular-nums;
+	line-height: 1;
+	letter-spacing: -0.02em;
+}
+
+.hackathon .clock small {
+	display: block;
+	margin-top: 4px;
+	font-family: var(--body);
+	font-size: 17px;
+	font-weight: 400;
+	letter-spacing: 0;
+	color: var(--glacier);
+}
+
+/* Closed: the label is the news, so it takes the numbers' place. */
+.hackathon .over .clock .lbl {
+	font-size: clamp(44px, 4.8vw, 68px);
+	font-weight: 500;
+	line-height: 1;
+	letter-spacing: -0.02em;
+}
+
+.hackathon .over .clock .judging {
+	margin-top: 8px;
+	font-size: 23px;
 }
 
 .hackathon .when {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	gap: 10px;
-	padding: 0 20px;
-	font-size: 24px;
+	justify-self: start;
+	margin-left: -24px;
+	padding-inline: 24px 12px;
+	font-size: 19px;
+	line-height: 1.35;
+	color: var(--glacier);
 }
 
 .hackathon .when b {
-	font-weight: 400;
-	font-family: var(--display);
+	color: var(--snow);
+}
+
+.hackathon .when p:first-child span::after {
+	content: ',';
+}
+
+.hackathon .go {
+	min-height: 78px;
+	padding-inline: 56px;
+	border-color: var(--aurora);
+	background: var(--aurora);
+	color: var(--night);
 	font-size: 34px;
-	line-height: 1.1;
 }
 
-.hackathon .tracker {
-	margin: 0 0 16px;
-	font-family: var(--times);
-	font-size: 22px;
+.hackathon .go:hover {
+	border-color: var(--snow);
+	background: var(--snow);
 }
 
-.hackathon .close {
-	font-family: var(--times);
-	font-size: 18px;
+.hackathon .night :focus-visible {
+	outline-color: var(--snow);
 }
 
-.hackathon .remind {
-	margin-top: 14px;
-	font-size: 22px;
+.hackathon .over .go {
+	min-height: 62px;
+	padding-inline: 38px;
+	background: var(--night);
+	color: var(--snow);
+	font-size: 25px;
 }
 
-.hackathon .remind a {
-	border-bottom: 2px solid var(--kiwi);
-	text-decoration: none;
+.hackathon .over .go:hover {
+	background: var(--aurora);
+	color: var(--night);
 }
 
-.hackathon .submit-fab {
-	position: fixed;
-	right: 18px;
-	bottom: 18px;
-	z-index: 30;
-	background: var(--ink);
-	color: var(--cream);
-	text-decoration: none;
-	font-family: var(--display);
-	font-size: 28px;
-	line-height: 1;
-	padding: 14px 22px;
-}
-
-@media (max-width: 480px) {
-	.hackathon .submit-fab {
-		left: 0;
-		right: 0;
-		bottom: 0;
-		width: 100%;
-		text-align: center;
-		padding: 16px 12px;
-	}
-
-	.hackathon:has(.submit-fab) {
-		padding-bottom: 64px;
-	}
-}
-
-.hackathon .nw {
-	white-space: nowrap;
-}
-
-.hackathon .when .k {
-	font-family: var(--times);
-	font-size: 20px;
-	color: var(--kiwi);
-}
-
-.hackathon .ticket {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	padding: 26px 14px;
-}
-
-.hackathon .ticket .lbl {
-	font-size: 22px;
-	margin: 0 14px;
-	padding-bottom: 6px;
-	border-bottom: 2px dashed var(--ink);
-}
-
-.hackathon .count {
-	display: flex;
-	justify-content: center;
-	gap: 12px;
-	font-family: var(--display);
-	font-size: 50px;
-	line-height: 1;
-	margin: 8px 0 0;
-}
-
-.hackathon .count span small {
-	display: block;
-	font-family: var(--body);
-	font-size: 17px;
-	margin-top: 3px;
-	font-weight: 400;
-}
-
-.hackathon section.block {
-	padding: 40px 0 60px;
-}
-
-.hackathon .headstrip {
-	margin-bottom: 28px;
-}
-
-.hackathon .prizes {
+/* Day strip */
+.hackathon .days {
+	grid-column: 1 / -1;
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 36px;
-	align-items: stretch;
+	grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	text-align: center;
+}
+
+.hackathon .days li {
+	--c: var(--aurora);
+	display: grid;
+	justify-items: center;
+	line-height: 1;
+	color: var(--glacier);
+}
+
+.hackathon .days li:nth-child(3n + 2) {
+	--c: var(--glacier);
+}
+
+.hackathon .days li:nth-child(5n + 3) {
+	--c: #4f9fae;
+}
+
+.hackathon .days .month {
+	height: 20px;
+	font-family: var(--display);
+	font-size: 16px;
+	font-style: italic;
+}
+
+.hackathon .days svg {
+	width: min(100%, 44px);
+	height: auto;
+	aspect-ratio: 1;
+	overflow: visible;
+}
+
+.hackathon .days path {
+	stroke: var(--c);
+	stroke-width: 3.6;
+}
+
+.hackathon .days .hole {
+	stroke: var(--glacier);
+	stroke-width: 3;
+	opacity: 0.6;
+}
+
+.hackathon .days b {
+	margin-top: 4px;
+	font-size: 16px;
+	font-weight: 400;
+	font-variant-numeric: lining-nums tabular-nums;
+}
+
+.hackathon .days .today {
+	color: var(--snow);
+}
+
+.hackathon .days .today b {
+	font-weight: 700;
+	text-decoration: underline wavy var(--aurora) 2px;
+	text-underline-offset: 4px;
+}
+
+/* The row sews itself once, day by day. */
+@media (prefers-reduced-motion: no-preference) {
+	.hackathon .days :is(.under, .over) {
+		stroke-dasharray: 1;
+		animation: sew 260ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+		animation-delay: calc(150ms + var(--i) * 34ms);
+	}
+
+	.hackathon .days .over {
+		animation-delay: calc(230ms + var(--i) * 34ms);
+	}
+
+	.hackathon .clouds .left {
+		animation: drift 14s ease-in-out infinite alternate;
+	}
+
+	.hackathon .clouds .right {
+		animation: drift 17s ease-in-out infinite alternate-reverse;
+	}
+
+	.hackathon .shore .waves i {
+		animation: current var(--loop) linear infinite;
+	}
+}
+
+@keyframes sew {
+	from {
+		stroke-dashoffset: 1;
+		opacity: 0;
+	}
+}
+
+@keyframes drift {
+	from {
+		translate: 14px 0;
+	}
+	to {
+		translate: -14px -6px;
+	}
+}
+
+@keyframes current {
+	to {
+		translate: calc(var(--period) * -1 * var(--u)) 0;
+	}
+}
+
+/* Prizes */
+.hackathon .prizes,
+.hackathon .rules {
+	padding-top: clamp(64px, 8vw, 116px);
+	scroll-margin-top: 0;
+}
+
+.hackathon .pair {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: 16px;
+	margin-top: clamp(22px, 2.4vw, 34px);
 }
 
 .hackathon .stipend {
-	padding: 40px 34px 42px;
-	display: grid;
-	grid-template-columns: auto 1fr;
-	gap: 4px 22px;
-	align-items: center;
+	--thread: #a5c12f;
+	--h: url('/hackathon/stitch-k-h.svg');
+	--v: url('/hackathon/stitch-k-v.svg');
+	padding: 16px;
+	border-radius: 24px;
+	background: var(--forest);
+	color: var(--snow);
+}
+
+.hackathon .stipend .sewn {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	padding: clamp(34px, 3.4vw, 50px) clamp(30px, 3.2vw, 48px) clamp(34px, 3vw, 44px);
 }
 
 .hackathon .stipend .amt {
 	font-family: var(--display);
-	font-size: 88px;
-	line-height: 1;
-	margin: 0;
-	grid-row: span 2;
+	font-size: clamp(88px, 10.4vw, 150px);
+	font-weight: 500;
+	font-variant-numeric: lining-nums;
+	line-height: 0.9;
+	letter-spacing: -0.035em;
 }
 
 .hackathon .stipend .what {
+	margin-top: 12px;
 	font-family: var(--display);
-	font-size: 30px;
-	line-height: 1.05;
-	margin: 0;
+	font-size: clamp(25px, 2.3vw, 32px);
+	font-style: italic;
+	line-height: 1.15;
 }
 
 .hackathon .stipend .top {
-	font-family: var(--times);
-	font-size: 20px;
-	margin: 0;
-	align-self: end;
+	margin-top: 6px;
 }
 
-.hackathon .stipend .fine {
-	grid-column: 1 / -1;
-	margin: 12px 0 0;
-	font-size: 21px;
-}
-
-.hackathon .stipend .vote {
-	grid-column: 1 / -1;
-	margin: 2px 0 0;
-	font-family: var(--times);
-	font-size: 20px;
+.hackathon .stipend .terms {
+	margin-top: auto;
+	padding-top: 30px;
+	font-size: 18px;
 }
 
 .hackathon .cap {
-	background: var(--cream);
-	color: var(--ink);
-	padding: 22px 26px 22px 18px;
 	display: grid;
-	grid-template-columns: 170px 1fr;
-	gap: 0;
+	grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
 	align-items: center;
-	transform: rotate(1deg);
+	gap: 8px clamp(20px, 2.6vw, 40px);
+	padding: clamp(26px, 2.6vw, 38px) clamp(26px, 3vw, 46px) clamp(26px, 2.6vw, 38px) clamp(20px, 2.4vw, 36px);
+	border-radius: 24px;
+	background: var(--water);
 }
 
-.hackathon .cap > img {
-	width: 170px;
+.hackathon .cap img {
+	width: 100%;
+	max-width: 400px;
 	height: auto;
-	max-width: none;
-	display: block;
-	mix-blend-mode: multiply;
-}
-
-.hackathon .cap .back {
-	position: relative;
-	border-left: 2px solid var(--ink);
-	padding: 4px 0 4px 18px;
-	margin-left: 8px;
-}
-
-.hackathon .cap .back .what {
-	padding-right: 66px;
-}
-
-.hackathon .mini-stamp {
-	position: absolute;
-	right: 0;
-	top: 0;
-	width: 56px;
-	height: 64px;
-	background: var(--teal);
-	display: grid;
-	place-items: center;
-}
-
-.hackathon .mini-stamp img {
-	width: 40px;
-	height: auto;
-	max-width: none;
-	display: block;
-}
-
-.hackathon .cap i.rule {
-	display: block;
-	height: 0;
-	margin-top: 14px;
-	border-top: 2px solid var(--ink);
+	justify-self: center;
+	rotate: -4deg;
 }
 
 .hackathon .cap .what {
+	margin-bottom: 14px;
 	font-family: var(--display);
-	font-size: 27px;
-	line-height: 1.05;
-	margin: 0 0 6px;
+	font-size: clamp(30px, 3vw, 43px);
+	font-weight: 500;
+	line-height: 1.04;
+	letter-spacing: -0.015em;
+	text-wrap: balance;
 }
 
-.hackathon .cap p {
-	margin: 0;
-	font-size: 21px;
-}
-
+/* Rules */
 .hackathon .rules {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 36px;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
 	align-items: start;
+	gap: 40px clamp(36px, 6vw, 96px);
+	padding-bottom: clamp(56px, 7vw, 100px);
 }
 
-.hackathon .rules .strip {
-	display: block;
-	padding: 28px 36px 32px;
-}
-
-.hackathon .headline {
+.hackathon .rules .headline {
+	max-width: 24ch;
+	margin: 20px 0 30px;
 	font-family: var(--display);
-	font-size: 38px;
-	line-height: 1.12;
-	margin: 22px 0 0;
+	font-size: clamp(29px, 3vw, 43px);
+	line-height: 1.24;
+	letter-spacing: -0.01em;
 }
 
-.hackathon .headline span {
-	background: #d6ef6a;
-	color: #07160a;
-	padding: 0 8px;
+.hackathon .rules .headline em {
+	font-weight: 500;
+	white-space: nowrap;
+	text-decoration: underline wavy var(--forest) 2px;
+	text-decoration-skip-ink: none;
+	text-underline-offset: 0.16em;
 }
 
-.hackathon .rules dl {
-	margin: 0;
-	display: grid;
-	grid-template-columns: 110px 1fr;
-	gap: 14px 18px;
+.hackathon .card,
+.hackathon .formcard {
+	border: 2px solid var(--edge);
+	border-radius: 20px;
+	background: var(--card);
+	box-shadow: 0 4px 0 0 var(--edge);
+}
+
+.hackathon .card {
+	--thread: #856a49;
+	padding: 14px;
+}
+
+.hackathon .card .sewn {
+	padding: clamp(36px, 3.4vw, 50px) clamp(30px, 3.2vw, 48px);
 }
 
 .hackathon .rules dt {
-	font-family: var(--times);
+	font-family: var(--display);
 	font-size: 22px;
-	color: var(--cream);
-	padding-top: 3px;
+	font-style: italic;
+	color: var(--forest);
 }
 
 .hackathon .rules dd {
-	margin: 0;
-	font-size: 24px;
+	margin-top: 2px;
+	overflow-wrap: break-word;
 }
 
-.hackathon .chan {
-	font-family: var(--display);
-	background: #d6ef6a;
-	color: #07160a;
-	padding: 0 8px;
-	text-decoration: none;
+.hackathon .rules dd + dt {
+	margin-top: 22px;
 }
 
-.hackathon .foot-space {
-	height: 0;
+.hackathon .rules .chan {
+	font-weight: 700;
 }
 
-.hackathon .paper{color:var(--ink);background:#b6b86d url('/hackathon/paper-texture.jpg') center/cover;
-  --m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 22' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' fill='%23000' d='M0 0H58V22H0Z M13 2 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0Z'/%3E%3C/svg%3E") top left/58px 22px round no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 22' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' fill='%23000' d='M0 0H58V22H0Z M13 20 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0Z'/%3E%3C/svg%3E") bottom left/58px 22px round no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Crect width='10' height='10' fill='%23000'/%3E%3C/svg%3E") center/100% calc(100% - 42px) no-repeat;  -webkit-mask:var(--m);mask:var(--m)}
-/* torn and perforated edges, from the mockup masks */
-.hackathon .torn{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 4000' preserveAspectRatio='none'%3E%3Cpath d='M0 6 L4.4 2.4 L9.8 2.9 L13.2 5.1 L21.7 8.7 L29.3 3.5 L35.5 4 L39.5 2.5 L43.8 9.8 L51.8 8.8 L59.6 3.2 L64.5 7.1 L71.9 9.2 L80.1 2.3 L86.8 7.5 L92.8 3.1 L98.7 2.3 L107.3 9.3 L113.5 4.2 L122 6.7 L130.3 9.1 L136.3 5.2 L142.9 5.4 L146.9 4.2 L154.8 1.9 L158.1 7.1 L162.7 6.3 L168.6 4.6 L177.6 3.3 L180 6 L180 4000 L0 4000Z'/%3E%3C/svg%3E") top left/180px 4000px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 4000' preserveAspectRatio='none'%3E%3Cpath d='M0 3994 L5.8 3995.1 L9.6 3990.7 L12.6 3994 L21 3997.8 L27.4 3993 L30.6 3995.1 L37.8 3994.4 L45.2 3997.1 L49.6 3997.5 L55.6 3990.2 L62.2 3991.5 L67.5 3991.8 L71.1 3995.9 L78.1 3992 L83.7 3997.7 L88.3 3996.6 L93 3991.2 L97.2 3990.5 L105.4 3998 L110.7 3994.1 L113.9 3994.7 L122.3 3997.5 L128.9 3997.4 L135.3 3990.4 L139.6 3998.4 L143.1 3993.6 L146.2 3997.7 L152.1 3990.2 L157.7 3994.9 L164.5 3997.7 L171 3996.9 L177.6 3989.9 L180 3994 L180 0 L0 0Z'/%3E%3C/svg%3E") bottom left/180px 4000px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4000 180' preserveAspectRatio='none'%3E%3Cpath d='M6 0 L7.7 4.6 L9.1 11.7 L3.6 15.8 L3.5 19.7 L2.7 27.1 L3.4 33.2 L5.4 38 L7 46 L4 49.1 L9.3 53 L8.8 60.9 L8.2 68.8 L8.6 77.5 L9.1 82.1 L8.3 88 L5.4 94.4 L5.4 99.6 L2.6 104.4 L8.7 112.4 L7.7 121.3 L8.2 127.6 L7.6 131.4 L3.1 137.1 L6.2 141.3 L5.6 145.8 L5.1 152.4 L5.9 156.2 L3.6 160.6 L4.8 164.8 L7.4 168.2 L5 177 L6 180 L4000 180 L4000 0Z'/%3E%3C/svg%3E") top left/4000px 180px repeat-y, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4000 180' preserveAspectRatio='none'%3E%3Cpath d='M3994 0 L3991.2 6.1 L3995.9 14.9 L3992.2 22.5 L3997.5 29.5 L3995 32.6 L3996.2 40.1 L3995.6 46.1 L3990 54.2 L3989.5 59.6 L3991.2 63 L3997.1 71.2 L3993.5 78.5 L3996.6 87.2 L3990.6 93.4 L3995.7 100.3 L3990 103.8 L3989.5 109.6 L3991.2 113.4 L3990.2 121.3 L3995.2 124.4 L3991.7 127.7 L3989.9 132.9 L3991.5 138.1 L3996.3 146.3 L3989.9 152.7 L3995.3 158.8 L3991.4 163.4 L3993.1 167.6 L3993.5 173.9 L3994 180 L0 180 L0 0Z'/%3E%3C/svg%3E") top right/4000px 180px repeat-y;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 4000' preserveAspectRatio='none'%3E%3Cpath d='M0 6 L4.4 2.4 L9.8 2.9 L13.2 5.1 L21.7 8.7 L29.3 3.5 L35.5 4 L39.5 2.5 L43.8 9.8 L51.8 8.8 L59.6 3.2 L64.5 7.1 L71.9 9.2 L80.1 2.3 L86.8 7.5 L92.8 3.1 L98.7 2.3 L107.3 9.3 L113.5 4.2 L122 6.7 L130.3 9.1 L136.3 5.2 L142.9 5.4 L146.9 4.2 L154.8 1.9 L158.1 7.1 L162.7 6.3 L168.6 4.6 L177.6 3.3 L180 6 L180 4000 L0 4000Z'/%3E%3C/svg%3E") top left/180px 4000px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 4000' preserveAspectRatio='none'%3E%3Cpath d='M0 3994 L5.8 3995.1 L9.6 3990.7 L12.6 3994 L21 3997.8 L27.4 3993 L30.6 3995.1 L37.8 3994.4 L45.2 3997.1 L49.6 3997.5 L55.6 3990.2 L62.2 3991.5 L67.5 3991.8 L71.1 3995.9 L78.1 3992 L83.7 3997.7 L88.3 3996.6 L93 3991.2 L97.2 3990.5 L105.4 3998 L110.7 3994.1 L113.9 3994.7 L122.3 3997.5 L128.9 3997.4 L135.3 3990.4 L139.6 3998.4 L143.1 3993.6 L146.2 3997.7 L152.1 3990.2 L157.7 3994.9 L164.5 3997.7 L171 3996.9 L177.6 3989.9 L180 3994 L180 0 L0 0Z'/%3E%3C/svg%3E") bottom left/180px 4000px repeat-x, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4000 180' preserveAspectRatio='none'%3E%3Cpath d='M6 0 L7.7 4.6 L9.1 11.7 L3.6 15.8 L3.5 19.7 L2.7 27.1 L3.4 33.2 L5.4 38 L7 46 L4 49.1 L9.3 53 L8.8 60.9 L8.2 68.8 L8.6 77.5 L9.1 82.1 L8.3 88 L5.4 94.4 L5.4 99.6 L2.6 104.4 L8.7 112.4 L7.7 121.3 L8.2 127.6 L7.6 131.4 L3.1 137.1 L6.2 141.3 L5.6 145.8 L5.1 152.4 L5.9 156.2 L3.6 160.6 L4.8 164.8 L7.4 168.2 L5 177 L6 180 L4000 180 L4000 0Z'/%3E%3C/svg%3E") top left/4000px 180px repeat-y, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4000 180' preserveAspectRatio='none'%3E%3Cpath d='M3994 0 L3991.2 6.1 L3995.9 14.9 L3992.2 22.5 L3997.5 29.5 L3995 32.6 L3996.2 40.1 L3995.6 46.1 L3990 54.2 L3989.5 59.6 L3991.2 63 L3997.1 71.2 L3993.5 78.5 L3996.6 87.2 L3990.6 93.4 L3995.7 100.3 L3990 103.8 L3989.5 109.6 L3991.2 113.4 L3990.2 121.3 L3995.2 124.4 L3991.7 127.7 L3989.9 132.9 L3991.5 138.1 L3996.3 146.3 L3989.9 152.7 L3995.3 158.8 L3991.4 163.4 L3993.1 167.6 L3993.5 173.9 L3994 180 L0 180 L0 0Z'/%3E%3C/svg%3E") top right/4000px 180px repeat-y;-webkit-mask-composite:source-in;mask-composite:intersect}
-.hackathon .torn-bottom{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 4000' preserveAspectRatio='none'%3E%3Cpath d='M0 3994 L5.8 3995.1 L9.6 3990.7 L12.6 3994 L21 3997.8 L27.4 3993 L30.6 3995.1 L37.8 3994.4 L45.2 3997.1 L49.6 3997.5 L55.6 3990.2 L62.2 3991.5 L67.5 3991.8 L71.1 3995.9 L78.1 3992 L83.7 3997.7 L88.3 3996.6 L93 3991.2 L97.2 3990.5 L105.4 3998 L110.7 3994.1 L113.9 3994.7 L122.3 3997.5 L128.9 3997.4 L135.3 3990.4 L139.6 3998.4 L143.1 3993.6 L146.2 3997.7 L152.1 3990.2 L157.7 3994.9 L164.5 3997.7 L171 3996.9 L177.6 3989.9 L180 3994 L180 0 L0 0Z'/%3E%3C/svg%3E") bottom left/180px 4000px repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 4000' preserveAspectRatio='none'%3E%3Cpath d='M0 3994 L5.8 3995.1 L9.6 3990.7 L12.6 3994 L21 3997.8 L27.4 3993 L30.6 3995.1 L37.8 3994.4 L45.2 3997.1 L49.6 3997.5 L55.6 3990.2 L62.2 3991.5 L67.5 3991.8 L71.1 3995.9 L78.1 3992 L83.7 3997.7 L88.3 3996.6 L93 3991.2 L97.2 3990.5 L105.4 3998 L110.7 3994.1 L113.9 3994.7 L122.3 3997.5 L128.9 3997.4 L135.3 3990.4 L139.6 3998.4 L143.1 3993.6 L146.2 3997.7 L152.1 3990.2 L157.7 3994.9 L164.5 3997.7 L171 3996.9 L177.6 3989.9 L180 3994 L180 0 L0 0Z'/%3E%3C/svg%3E") bottom left/180px 4000px repeat-x}
-.hackathon .stamp{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 9' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H22V9H0Z M6.0 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0Z'/%3E%3C/svg%3E") top left/22px 9px round no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 9' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H22V9H0Z M6.0 9 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0Z'/%3E%3C/svg%3E") bottom left/22px 9px round no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 22' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H9V22H0Z M-5 11.0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0Z'/%3E%3C/svg%3E") top left/9px 22px no-repeat round, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 22' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H9V22H0Z M4 11.0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0Z'/%3E%3C/svg%3E") top right/9px 22px no-repeat round, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Crect width='10' height='10'/%3E%3C/svg%3E") center/calc(100% - 18px) calc(100% - 18px) no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 9' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H22V9H0Z M6.0 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0Z'/%3E%3C/svg%3E") top left/22px 9px round no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 9' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H22V9H0Z M6.0 9 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0Z'/%3E%3C/svg%3E") bottom left/22px 9px round no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 22' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H9V22H0Z M-5 11.0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0Z'/%3E%3C/svg%3E") top left/9px 22px no-repeat round, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 22' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H9V22H0Z M4 11.0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0Z'/%3E%3C/svg%3E") top right/9px 22px no-repeat round, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Crect width='10' height='10'/%3E%3C/svg%3E") center/calc(100% - 18px) calc(100% - 18px) no-repeat}
-
-@media (max-width: 760px) {
-	.hackathon {
-		font-size: 22px;
-	}
-
-	.hackathon .wrap {
-		padding: 0 18px;
-	}
-
-	.hackathon h2 {
-		font-size: 40px;
-	}
-
-	.hackathon nav {
-		flex-wrap: wrap;
-		align-items: flex-start;
-		padding: 10px 0;
-	}
-
-	.hackathon nav .mini {
-		font-size: 23px;
-	}
-
-	.hackathon nav .right {
-		flex: 1 1 180px;
-		flex-wrap: wrap;
-		justify-content: flex-end;
-		gap: 8px 12px;
-	}
-
-	.hackathon nav ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px 12px;
-		font-size: 18px;
-	}
-
-	.hackathon .tag {
-		white-space: normal;
-	}
-
-	.hackathon .row > * {
-		height: auto;
-		min-height: 130px;
-	}
-
-	.hackathon .nw {
-		white-space: normal;
-	}
-
-	.hackathon nav ul li.opt {
-		display: none;
-	}
-
-	.hackathon .soon {
-		gap: 6px;
-	}
-
-	.hackathon .soon .note {
-		font-size: 13px;
-	}
-
-	.hackathon .tagwrap .string {
-		display: none;
-	}
-
-	.hackathon .tag {
-		font-size: 16px;
-		padding: 4px 10px 4px 22px;
-	}
-
-	.hackathon .tag .t {
-		font-size: 13px;
-	}
-
-	.hackathon .tag b {
-		font-size: 17px;
-	}
-
-	.hackathon > .bg img {
-		object-position: 64% 100%;
-	}
-
-	.hackathon .strip {
-		padding: 16px 20px 18px;
-	}
-
-	.hackathon .when {
-		padding: 0 20px;
-	}
-
-	.hackathon .foot-space {
-		height: 200px;
-	}
-
-	.hackathon .hero {
-		padding: 40px 0 70px;
-	}
-
-	.hackathon .geese {
-		gap: 22px;
-		height: 96px;
-	}
-
-	.hackathon .geese .g1 {
-		width: 92px;
-	}
-
-	.hackathon .geese .g2 {
-		width: 96px;
-		margin-bottom: 16px;
-	}
-
-	.hackathon .geese .g3 {
-		width: 72px;
-		margin-bottom: 32px;
-	}
-
-	.hackathon .hero .mark h1 {
-		font-size: 68px;
-	}
-
-	.hackathon .hero .mark .hc {
-		font-size: 17px;
-		bottom: -20px;
-		right: 4px;
-	}
-
-	.hackathon .subline {
-		font-size: 32px;
-		margin-top: 34px;
-		padding: 10px 20px 12px;
-	}
-
-	.hackathon .pitch {
-		margin-top: 16px;
-		font-size: 22px;
-	}
-
-	.hackathon .row {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 18px;
-		margin-top: 44px;
-	}
-
-	.hackathon .row > * {
-		height: auto;
-		min-height: 130px;
-	}
-
-	.hackathon .when b {
-		font-size: 22px;
-	}
-
-	.hackathon section.block {
-		padding: 20px 0 40px;
-	}
-
-	.hackathon .headstrip {
-		margin-bottom: 22px;
-	}
-
-	.hackathon .headstrip h2 {
-		font-size: 34px;
-	}
-
-	.hackathon .prizes {
-		grid-template-columns: 1fr;
-		gap: 26px;
-	}
-
-	.hackathon .stipend {
-		padding: 36px 20px 38px;
-		gap: 2px 14px;
-	}
-
-	.hackathon .stipend .amt {
-		font-size: 68px;
-	}
-
-	.hackathon .stipend .what {
-		font-size: 24px;
-	}
-
-	.hackathon .stipend .top {
-		font-size: 17px;
-	}
-
-	.hackathon .stipend .fine {
-		font-size: 19px;
-	}
-
-	.hackathon .cap {
-		grid-template-columns: 110px 1fr;
-		padding: 20px 18px 20px 12px;
-	}
-
-	.hackathon .cap > img {
-		width: 110px;
-	}
-
-	.hackathon .cap .back {
-		padding-left: 12px;
-		margin-left: 4px;
-	}
-
-	.hackathon .cap .back .what {
-		padding-right: 50px;
-		font-size: 24px;
-	}
-
-	.hackathon .cap p {
-		font-size: 18px;
-	}
-
-	.hackathon .mini-stamp {
-		width: 44px;
-		height: 50px;
-	}
-
-	.hackathon .mini-stamp img {
-		width: 30px;
-	}
-
-	.hackathon .rules {
-		grid-template-columns: 1fr;
-		gap: 20px;
-	}
-
-	.hackathon .rules .strip {
-		padding: 24px 20px 26px;
-	}
-
-	.hackathon .headline {
-		font-size: 30px;
-	}
-
-	.hackathon .rules dl {
-		grid-template-columns: 1fr;
-		gap: 2px;
-	}
-
-	.hackathon .rules dd {
-		font-size: 21px;
-		margin-bottom: 14px;
-	}
-
-	.hackathon .submit-hero {
-		padding: 28px 0 40px;
-	}
-
-	.hackathon .submit-hero .geese {
-		gap: 18px;
-		height: 70px;
-	}
-
-	.hackathon .submit-hero .g1 {
-		width: 66px;
-	}
-
-	.hackathon .submit-hero .g2 {
-		width: 70px;
-		margin-bottom: 10px;
-	}
-
-	.hackathon .submit-hero .g3 {
-		width: 52px;
-		margin-bottom: 22px;
-	}
-
-	.hackathon .submit-hero .back {
-		font-size: 19px;
-		margin-bottom: 18px;
-	}
-
-	.hackathon .submit-hero h1 {
-		font-size: 60px;
-	}
-
-	.hackathon .submit-hero .sub {
-		font-size: 20px;
-		padding: 10px 16px 12px;
-	}
-
-	.hackathon .formwrap {
-		padding-bottom: 30px;
-	}
-
-	.hackathon .formcard {
-		padding: 44px 18px 48px;
-	}
-
-	.hackathon .formhead h2 {
-		font-size: 34px;
-	}
-
-	.hackathon .fields {
-		grid-template-columns: 1fr;
-	}
-
-	.hackathon .pick .opt.off {
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 4px;
-	}
-
-	.hackathon .f label,
-.hackathon .f .lab {
-		font-size: 22px;
-	}
-
-	.hackathon .ship .btn {
-		font-size: 36px;
-		width: 100%;
-		justify-content: center;
-	}
+/* The fjord at the foot. Sizes are pixels of a 1440px-wide stage times --u. */
+.hackathon .shore {
+	position: relative;
+	margin-top: auto;
+	overflow: hidden;
+	pointer-events: none;
 }
 
-.hackathon .submit-hero {
-	padding: 44px 0 64px;
-	text-align: center;
+.hackathon .shore .stage {
+	--stage: max(100vw, 760px);
+	--u: calc(var(--stage) / 1440);
+	position: relative;
+	width: var(--stage);
+	height: calc(var(--u) * 470);
+	margin-left: min(0px, calc((100vw - 760px) / 2));
 }
 
-.hackathon .submit-hero .geese {
-	display: flex;
-	justify-content: center;
-	align-items: flex-end;
-	gap: 46px;
-	height: 110px;
-	margin: 0 auto 10px;
+.hackathon .shore .water {
+	position: absolute;
+	inset: calc(var(--u) * 232) 0 0;
+	background: var(--water);
 }
 
-.hackathon .submit-hero .geese img {
+.hackathon .shore .waves {
+	position: absolute;
+	top: calc(var(--u) * 117);
+	right: 0;
+	width: 68.75%;
+	height: calc(var(--u) * 116);
+	overflow-x: clip;
+}
+
+.hackathon .shore .waves i {
+	position: absolute;
+	top: calc(var(--top) * var(--u));
+	left: 0;
+	width: calc(100% + var(--period) * var(--u));
+	height: calc(77 * var(--u));
+	background: var(--water);
+	mask: var(--art) left top / calc(2880 * var(--u)) 100% repeat-x;
+}
+
+.hackathon .shore img {
+	position: absolute;
+	top: calc(var(--u) * -118);
+	left: 0;
+	width: 100%;
 	height: auto;
-	display: block;
 	max-width: none;
 }
 
-.hackathon .submit-hero .g1 {
-	width: 110px;
-	transform: rotate(-3deg);
+/* Forms: join, start, submit, details, you */
+.hackathon.submit-page .submit-hero,
+.hackathon.submit-page .formwrap {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: calc(880px + var(--gutter) * 2);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
 }
 
-.hackathon .submit-hero .g2 {
-	width: 116px;
-	margin-bottom: 18px;
+.hackathon .submit-hero .wrap {
+	padding: 0;
 }
 
-.hackathon .submit-hero .g3 {
-	width: 88px;
-	margin-bottom: 36px;
-	transform: rotate(-5deg);
+.hackathon .submit-hero {
+	padding-top: clamp(28px, 4vw, 60px);
+}
+
+.hackathon .submit-hero .geese {
+	float: right;
+	margin-left: 20px;
+}
+
+.hackathon .submit-hero .geese img {
+	width: clamp(46px, 6.4vw, 84px);
+}
+
+.hackathon .submit-hero .geese .g2 {
+	margin-bottom: 16px;
+}
+
+.hackathon .submit-hero .geese .g3 {
+	width: clamp(38px, 5vw, 66px);
+	margin-bottom: 34px;
 }
 
 .hackathon .submit-hero .back {
-	display: inline-block;
-	font-size: 22px;
-	padding: 8px 22px 10px;
-	margin-bottom: 26px;
-	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	margin-bottom: 8px;
+	font-size: 18px;
 }
 
 .hackathon .submit-hero h1 {
-	font-family: var(--display);
-	font-weight: 400;
-	font-size: 120px;
+	font-size: clamp(42px, 5vw, 64px);
 	line-height: 1;
-	margin: 0;
-	color: var(--cream);
 }
 
 .hackathon .submit-hero h1.ask {
-	font-size: clamp(40px, 7vw, 72px);
-	max-width: 16ch;
+	max-width: 18ch;
 }
 
 .hackathon .submit-hero .sub {
-	display: inline-block;
-	margin-top: 26px;
-	font-size: 24px;
-	padding: 12px 28px 14px;
+	max-width: 62ch;
+	margin-top: 16px;
+	text-wrap: pretty;
 }
 
 .hackathon .formwrap {
-	padding-bottom: 40px;
+	padding-top: clamp(26px, 3vw, 40px);
+	padding-bottom: clamp(56px, 7vw, 96px);
 }
 
 .hackathon .formcard {
-	padding: 58px 56px 62px;
+	--inset: 14px;
+	padding: clamp(50px, 6vw, 74px) clamp(42px, 6.4vw, 76px);
+}
+
+.hackathon .formcard + .formcard {
+	margin-top: 22px;
 }
 
 .hackathon .formcard fieldset {
+	min-width: 0;
 	margin: 0;
 	padding: 0;
 	border: 0;
-	min-width: 0;
+}
+
+.hackathon .formhead {
+	margin-bottom: 20px;
+}
+
+.hackathon .formhead h2 {
+	font-size: clamp(30px, 3vw, 38px);
+}
+
+.hackathon .tracker {
+	font-family: var(--display);
+	font-size: 24px;
+}
+
+.hackathon .hint {
+	margin-top: 6px;
+	color: var(--quiet);
+	font-size: 17px;
+	line-height: 1.4;
+}
+
+.hackathon .tracker + .hint,
+.hackathon .formcard > .hint:first-child {
+	margin-top: 4px;
+	margin-bottom: 26px;
 }
 
 .hackathon .banner {
-	display: block;
-	margin: 0 0 18px;
+	margin: 0 0 20px;
+	padding: 14px 20px 16px;
+	border-radius: 14px;
+	background: var(--night);
+	color: var(--snow);
+	font-size: 19px;
+	overflow-wrap: anywhere;
+}
+
+.hackathon .hero .banner {
+	justify-self: start;
+	margin: 18px 0 0;
 }
 
 .hackathon .banner.ok {
-	background: var(--kiwi);
-	color: var(--ink);
+	background: var(--forest);
 }
 
 .hackathon .banner.ask {
-	background: #8a2b1d;
-	color: var(--cream);
-}
-
-.hackathon .banner.ask a {
-	color: var(--cream);
-}
-
-.hackathon .status-wrap {
-	margin-top: 18px;
+	background: var(--rust);
 }
 
 .hackathon .status-wrap .banner {
 	margin: 0;
 }
 
-.hackathon .hint {
-	font-family: var(--times);
-	font-size: 16px;
-	line-height: 1.35;
-	margin: 6px 0 0;
-}
-
-.hackathon .shot {
-	display: block;
-	width: min(100%, 420px);
-	height: auto;
-	margin: 0 0 12px;
-	border: 1.5px solid var(--ink);
-}
-
-.hackathon .formhead {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 16px;
-	flex-wrap: wrap;
-	margin-bottom: 22px;
-}
-
-.hackathon .formhead h2 {
-	font-size: 44px;
-	margin: 0;
+.hackathon .submit-hero .status-wrap {
+	margin-top: 26px;
 }
 
 .hackathon .fields {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 20px 28px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	align-items: start;
-}
-
-.hackathon .f label,
-.hackathon .f .lab {
-	display: block;
-	font-size: 24px;
-	margin-bottom: 6px;
-}
-
-.hackathon .f label em,
-.hackathon .f .lab em {
-	font-style: normal;
-	font-family: var(--times);
-	font-size: 18px;
-	margin-left: 6px;
-	white-space: nowrap;
-	display: inline-block;
-	margin-top: 2px;
-}
-
-.hackathon .f label a,
-.hackathon .f .lab a {
-	color: inherit;
-	text-decoration: none;
-}
-
-.hackathon .f label .req,
-.hackathon .f label .min,
-.hackathon .f .lab .req,
-.hackathon .f .lab .min {
-	background: var(--ink);
-	color: var(--cream);
-	padding: 0 7px;
-}
-
-.hackathon .f label .ok,
-.hackathon .f .lab .ok {
-	background: var(--kiwi);
-	color: var(--ink);
-	padding: 0 7px;
-}
-
-.hackathon .f input,
-.hackathon .f textarea {
-	width: 100%;
-	height: 52px;
-	border: 1.5px solid var(--ink);
-	border-radius: 0;
-	background: var(--cream);
-	color: var(--ink);
-	font-family: var(--display);
-	font-size: 20px;
-	padding: 0 14px;
-	box-shadow: none;
-}
-
-.hackathon .f input::placeholder,
-.hackathon .f textarea::placeholder {
-	color: rgba(7, 22, 10, 0.38);
-}
-
-.hackathon .f textarea {
-	height: 140px;
-	padding: 12px 14px;
-	resize: none;
-	line-height: 1.3;
+	gap: 24px 24px;
 }
 
 .hackathon .full {
 	grid-column: 1 / -1;
 }
 
-.hackathon .join {
-	margin-top: 22px;
-}
-
-.hackathon .join button {
-	background: var(--kiwi);
-	color: var(--ink);
-	border: 0;
-	font-family: var(--display);
-	font-size: 26px;
-	padding: 14px 18px;
-	cursor: pointer;
-}
-
-.hackathon .pick.all {
-	max-height: 360px;
-	overflow: auto;
-}
-
-.hackathon .pick {
-	border: 1.5px solid var(--ink);
-	background: var(--cream);
-	color: var(--ink);
-	font-family: var(--body);
-	font-size: 21px;
-}
-
-.hackathon .pick .cur {
+.hackathon .f > label:not(.drop),
+.hackathon .f .lab {
 	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	height: 49px;
-	padding: 0 14px;
-	font-family: var(--display);
-	font-size: 20px;
-	border-bottom: 1.5px solid var(--ink);
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 10px;
+	margin-bottom: 7px;
+	font-size: 19px;
+	line-height: 1.3;
 }
 
-.hackathon .pick .cur i,
-.hackathon .pick .opt i {
+.hackathon .f em {
+	color: var(--quiet);
+	font-size: 16px;
 	font-style: normal;
 }
 
-.hackathon .pick .opt {
-	position: relative;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 10px;
-	padding: 6px 14px;
-	cursor: pointer;
+.hackathon .f em.ok {
+	color: var(--forest);
+	font-weight: 700;
 }
 
-.hackathon .pick .opt input {
-	position: absolute;
-	opacity: 0;
-	inset: 0;
+/* Tailwind has a utility by the same name, so the position is put back. */
+.hackathon .f .fixed {
+	position: static;
+	overflow-wrap: anywhere;
 }
 
-.hackathon .pick .opt.sel {
-	background: var(--ink);
-	color: var(--cream);
+.hackathon .f > input,
+.hackathon .f textarea,
+.hackathon .hk-q {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 52px;
+	padding: 11px 16px 12px;
+	border: 1.5px solid var(--ink);
+	border-radius: 15px;
+	background: #fff;
+	color: var(--ink);
+	font: inherit;
+	font-size: 19px;
+	line-height: 1.35;
 }
 
-.hackathon .pick .opt.off {
+.hackathon .f textarea {
+	display: block;
+	min-height: 168px;
+	resize: vertical;
+}
+
+.hackathon .f ::placeholder {
+	color: #5b6771;
+	opacity: 1;
+}
+
+.hackathon fieldset:disabled :is(input, textarea, .pick, .drop) {
+	border-color: #8b959c;
+	background: transparent;
+	color: var(--quiet);
 	cursor: not-allowed;
 }
 
-.hackathon .pick .opt.off s {
-	text-decoration-thickness: 2px;
-	white-space: nowrap;
-}
-
-.hackathon .signout {
-	background: transparent;
-	border: 0;
-	border-bottom: 2px solid var(--kiwi);
-	color: inherit;
-	font: inherit;
-	font-size: 18px;
-	cursor: pointer;
-	padding: 0;
-}
-
-.hackathon .yourein {
-	margin-top: 28px;
-	font-size: 28px;
+.hackathon .hk-q {
+	margin-bottom: 8px;
 }
 
 .hackathon .hk-search {
@@ -1221,211 +1065,394 @@ body:has(.hackathon) {
 	width: 1px;
 	height: 1px;
 	overflow: hidden;
-	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
 }
 
-.hackathon .hk-q {
-	width: 100%;
-	height: 44px;
-	margin-bottom: 8px;
+.hackathon .pick {
+	overflow: hidden;
 	border: 1.5px solid var(--ink);
-	background: var(--cream);
-	color: var(--ink);
-	font: inherit;
+	border-radius: 15px;
+	background: #fff;
+}
+
+.hackathon .pick.all {
+	max-height: 360px;
+	overflow: auto;
+	scrollbar-color: var(--forest) transparent;
+}
+
+.hackathon .pick .cur {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 16px 13px;
+	border-bottom: 1.5px solid var(--ink);
+	overflow-wrap: anywhere;
+}
+
+.hackathon .pick .cur i {
+	font-style: normal;
+}
+
+.hackathon .pick .cur:last-child {
+	border-bottom: 0;
+}
+
+.hackathon .pick .hint {
+	padding: 10px 16px 12px;
+	margin: 0;
+}
+
+.hackathon .pick .opt {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 6px 16px;
 	font-size: 18px;
-	padding: 0 12px;
-}
-
-.hackathon .later {
-	border-top: 1.5px solid var(--ink);
-}
-
-.hackathon .later summary {
-	padding: 8px 14px;
+	overflow-wrap: anywhere;
 	cursor: pointer;
-	font-family: var(--times);
-	font-size: 18px;
 }
 
-.hackathon .pick .ne {
-	font-weight: 400;
-	font-family: var(--times);
-	font-size: 15px;
-	background: var(--ink);
-	color: var(--cream);
-	padding: 1px 7px;
-	white-space: nowrap;
+.hackathon .pick .opt:hover {
+	background: var(--page);
+}
+
+.hackathon .pick .opt.sel {
+	background: var(--forest);
+	color: var(--snow);
+}
+
+.hackathon .pick:not(.all) .opt {
+	min-height: 49px;
+	box-sizing: border-box;
+	font-size: 19px;
+}
+
+/* A closed form reads as closed all the way down. */
+.hackathon fieldset:disabled .opt.sel {
+	background: var(--edge);
+	color: var(--ink);
+}
+
+.hackathon fieldset:disabled :is(.opt, .opt input) {
+	cursor: not-allowed;
+}
+
+.hackathon .pick .opt:has(:focus-visible) {
+	outline-offset: -4px;
+	outline-color: currentColor;
+}
+
+.hackathon .pick .opt input {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
 }
 
 .hackathon .drop {
 	position: relative;
-	height: 130px;
-	border: 2px dashed var(--ink);
-	background: var(--cream);
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
 	gap: 4px;
-	font-size: 22px;
+	min-height: 136px;
+	padding: 18px;
+	border: 2px dashed var(--ink);
+	border-radius: 15px;
+	background: #fff;
+	color: var(--quiet);
+	font-size: 17px;
 	text-align: center;
-	padding: 0 12px;
+	overflow-wrap: anywhere;
 	cursor: pointer;
+}
+
+.hackathon .drop:hover {
+	background: var(--page);
+}
+
+.hackathon .drop b {
+	color: var(--ink);
+	font-family: var(--display);
+	font-size: 23px;
+	font-weight: 500;
+}
+
+.hackathon fieldset:disabled .drop:hover {
+	background: transparent;
+}
+
+.hackathon fieldset:disabled .drop b {
+	color: var(--quiet);
 }
 
 .hackathon .drop input {
 	position: absolute;
 	inset: 0;
+	width: 100%;
 	opacity: 0;
 	cursor: pointer;
 }
 
-.hackathon .drop b {
-	font-weight: 400;
-	font-family: var(--display);
-	font-size: 26px;
+.hackathon fieldset:disabled .drop input {
+	cursor: not-allowed;
+}
+
+.hackathon .shot {
+	display: block;
+	width: min(100%, 420px);
+	height: auto;
+	margin-bottom: 12px;
+	border-radius: 10px;
 }
 
 .hackathon .ship {
-	margin-top: 28px;
 	display: flex;
-	align-items: center;
-	gap: 22px;
 	flex-wrap: wrap;
-}
-
-.hackathon .btn {
-	display: inline-flex;
 	align-items: center;
-	font-family: var(--display);
-	text-decoration: none;
+	gap: 14px 24px;
+	margin-top: 32px;
+}
+
+.hackathon .join-ask {
+	font-size: 21px;
+}
+
+.hackathon .join-ask .prizes {
+	padding-top: 14px;
+}
+
+.hackathon .join-ask .ask:not(.banner) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px 26px;
+	margin-top: 30px;
+}
+
+.hackathon .later-btn {
+	min-height: 44px;
+	padding: 0;
 	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
 	cursor: pointer;
-	box-shadow: none;
 }
 
-.hackathon .stampbtn {
-	position: relative;
-	background: var(--kiwi);
-	color: var(--ink);
-	justify-content: center;
-	padding: 22px 30px 28px;
+.hackathon .you-card .k {
+	color: var(--quiet);
+	font-size: 18px;
 }
 
-.hackathon .stampbtn::after {
-	content: '';
-	position: absolute;
-	inset: 16px;
-	border: 2px solid var(--ink);
-	pointer-events: none;
+.hackathon .you-card .v {
+	font-family: var(--display);
+	font-size: clamp(27px, 3vw, 34px);
+	font-variant-numeric: lining-nums;
+	line-height: 1.15;
 }
 
-.hackathon .stampbtn.inkstamp {
-	background: var(--ink);
-	color: var(--cream);
+.hackathon .you-card :is(.v, .hint) + .k {
+	margin-top: 24px;
 }
 
-.hackathon .stampbtn.inkstamp::after {
-	border-color: var(--cream);
+.hackathon .you-card .next {
+	margin-top: 32px;
 }
 
-.hackathon .ship .btn {
-	font-size: 44px;
-	padding: 22px 46px 28px;
-	transform: rotate(-1.5deg);
-}
-
-.hackathon .ship .btn:disabled {
-	cursor: not-allowed;
-	opacity: 0.55;
-}
-
-.hackathon .ontag .string {
-	display: none;
-}
-
-.hackathon .ontag {
-	--hole: #b6b86d;
-}
-
-.hackathon .ontag .tag {
-	background: var(--ink);
-	color: var(--cream);
-}
-
-.hackathon .ship p {
-	margin: 0;
-	font-size: 22px;
-}
-
-@media (max-width: 760px) {
-	.hackathon .submit-hero {
-		padding: 28px 0 40px;
-	}
-
-	.hackathon .submit-hero .geese {
-		gap: 18px;
-		height: 70px;
-	}
-
-	.hackathon .submit-hero .g1 {
-		width: 66px;
-	}
-
-	.hackathon .submit-hero .g2 {
-		width: 70px;
-		margin-bottom: 10px;
-	}
-
-	.hackathon .submit-hero .g3 {
-		width: 52px;
-		margin-bottom: 22px;
-	}
-
-	.hackathon .submit-hero .back {
+@media (max-width: 1280px) {
+	.hackathon .topbar nav .right {
+		gap: 0 18px;
 		font-size: 19px;
-		margin-bottom: 18px;
 	}
 
-	.hackathon .submit-hero h1 {
-		font-size: 60px;
+	.hackathon .topbar nav ul {
+		gap: 0 20px;
 	}
 
-	.hackathon .submit-hero .sub {
-		font-size: 20px;
-		padding: 10px 16px 12px;
+	.hackathon .topbar nav .tag {
+		padding-left: 18px;
+	}
+}
+
+@media (max-width: 1240px) {
+	.hackathon .topbar nav .right {
+		gap: 0 14px;
+		font-size: 17px;
 	}
 
-	.hackathon .formwrap {
-		padding-bottom: 30px;
+	.hackathon .topbar nav ul {
+		gap: 0 16px;
 	}
 
-	.hackathon .formcard {
-		padding: 44px 18px 48px;
+	.hackathon .topbar nav :is(.tag, .signout) {
+		font-size: 16px;
 	}
 
-	.hackathon .formhead h2 {
-		font-size: 34px;
+	.hackathon .topbar nav .tag {
+		padding-left: 14px;
+	}
+}
+
+@media (max-width: 1080px) {
+	.hackathon .night .sewn {
+		grid-template-columns: minmax(0, 1fr) auto;
 	}
 
+	.hackathon .when {
+		grid-row: 2;
+		grid-column: 1 / -1;
+		margin-left: 0;
+		padding-left: 0;
+	}
+}
+
+@media (max-width: 820px) {
+	.hackathon .topbar nav .opt,
+	.hackathon .topbar nav ul:not(:has(li:not(.opt))) {
+		display: none;
+	}
+
+	.hackathon .topbar nav .right {
+		gap: 0 14px;
+		font-size: clamp(15px, 4.4vw, 19px);
+	}
+
+	.hackathon .topbar nav ul {
+		gap: 0 clamp(10px, 3vw, 18px);
+	}
+
+	.hackathon .topbar nav .tag {
+		padding-left: 0;
+		border-left: 0;
+	}
+
+	.hackathon .hero {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.hackathon .hero .geese {
+		grid-row: 1;
+		grid-column: 1;
+		justify-self: end;
+		align-self: start;
+		margin-bottom: 6px;
+	}
+
+	.hackathon .hero .lead {
+		grid-row: 2;
+	}
+
+	.hackathon .night {
+		margin-inline: calc(var(--gutter) * -0.5);
+	}
+
+	.hackathon .night .sewn {
+		gap: 18px;
+		background-size: 760px auto;
+	}
+
+	/* A calendar page instead of one long row: a week per line. */
+	.hackathon .days {
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+		gap: 6px 0;
+		padding-bottom: 8px;
+	}
+
+	.hackathon .days .month {
+		height: 16px;
+		font-size: 15px;
+	}
+
+	.hackathon .days svg {
+		width: 34px;
+	}
+
+	.hackathon .pair,
+	.hackathon .rules,
 	.hackathon .fields {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.hackathon .pick .opt.off {
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 4px;
+	.hackathon .stipend .amt {
+		font-size: clamp(66px, 22vw, 104px);
 	}
 
-	.hackathon .f label,
-.hackathon .f .lab {
+	.hackathon .stipend .terms {
+		padding-top: 24px;
+	}
+}
+
+@media (max-width: 560px) {
+	/* Links keep one row; who you are and sign out take the next. */
+	.hackathon .topbar nav ul {
+		flex-basis: 100%;
+		font-size: clamp(14px, 3.85vw, 19px);
+	}
+
+	.hackathon .night .sewn {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.hackathon .night .btn {
+		grid-row: 3;
+	}
+
+	.hackathon .days {
+		grid-row: 4;
+	}
+
+	.hackathon .cap {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 30px 28px 34px;
+	}
+
+	.hackathon .cap img {
+		width: 66%;
+	}
+
+	.hackathon .rules .btn,
+	.hackathon .join .btn,
+	.hackathon .ship .btn {
+		width: 100%;
+	}
+
+	.hackathon .join .btn {
+		padding-inline: 12px;
 		font-size: 22px;
 	}
 
-	.hackathon .ship .btn {
-		font-size: 36px;
-		width: 100%;
-		justify-content: center;
+	.hackathon .submit-hero .geese {
+		float: none;
+		justify-content: flex-end;
+		margin-bottom: -8px;
+	}
+}
+
+@media (max-width: 360px) {
+	.hackathon .hero h1 {
+		font-size: 43px;
+	}
+
+	.hackathon .over .clock .lbl {
+		font-size: 40px;
+	}
+
+	.hackathon .card .sewn {
+		padding-inline: 22px;
+	}
+
+	.hackathon .rules dd {
+		font-size: 18px;
+	}
+
+	.hackathon .rules .chan {
+		white-space: nowrap;
 	}
 }

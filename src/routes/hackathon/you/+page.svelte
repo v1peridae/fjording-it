@@ -3,6 +3,7 @@
 	import { timeUntilDeadline } from '#lib/hackathon.ts';
 	import SubmitterStatus from '#lib/SubmitterStatus.svelte';
 	import PublicNav from '../PublicNav.svelte';
+	import Shore from '../Shore.svelte';
 	import type { PageProps } from './$types';
 	import '../hackathon.css';
 
@@ -25,21 +26,12 @@
 </svelte:head>
 
 <div class="hackathon submit-page">
-	<picture class="bg">
-		<source media="(max-width: 760px)" srcset="/hackathon/lauklines-3600.jpg" />
-		<img
-			src="/hackathon/lauklines-3600.jpg"
-			srcset="/hackathon/lauklines-2400.jpg 2400w, /hackathon/lauklines-3600.jpg 3600w"
-			sizes="100vw"
-			width="3600"
-			height="2400"
-			alt="northern lights over a fjord at lauklines, norway"
-		/>
-	</picture>
-	<div class="topbar torn-bottom">
-		<div class="wrap">
-			<PublicNav home="/hackathon" links={[{ href: '/hackathon#prizes', label: 'prizes' }]} label={data.label} />
-		</div>
+	<div class="clouds" aria-hidden="true">
+		<img class="left" src="/clouds/cloud-left.webp" width="1040" height="156" alt="" />
+		<img class="right" src="/clouds/cloud-right.webp" width="809" height="147" alt="" />
+	</div>
+	<div class="topbar wrap">
+		<PublicNav home="/hackathon" links={[{ href: '/hackathon#prizes', label: 'prizes' }]} label={data.label} />
 	</div>
 	<header class="submit-hero">
 		<div class="wrap">
@@ -50,7 +42,7 @@
 		{#if data.review}
 			<SubmitterStatus view={data.review} />
 		{/if}
-		<section class="formcard paper you-card">
+		<section class="formcard you-card">
 			{#if data.review}
 				<p class="k">your submission</p>
 				<p class="v">{data.review.label}</p>
@@ -82,35 +74,5 @@
 			</p>
 		</section>
 	</main>
+	<Shore />
 </div>
-
-<style>
-	.you-card .k {
-		margin: 14px 0 0;
-		font-family: var(--times);
-		font-size: 18px;
-	}
-
-	.you-card .v {
-		margin: 0;
-		font-family: var(--display);
-		font-size: 28px;
-		line-height: 1.15;
-	}
-
-	.you-card .next {
-		margin: 22px 0 0;
-		font-family: var(--times);
-		font-size: 20px;
-	}
-
-	.you-card .next a {
-		color: inherit;
-	}
-
-	.you-card .hint {
-		margin: 2px 0 0;
-		font-family: var(--times);
-		font-size: 16px;
-	}
-</style>
