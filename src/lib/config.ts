@@ -1,6 +1,6 @@
 export const GOAL_HOURS = 100;
 export const THREADS_PER_HOUR = 10;
-export const PROGRAM_START = '2026-12-01';
+export const PROGRAM_START = '2026-11-15';
 export const SHOP_OPEN = false;
 export const MIN_SHIP_HOURS = 1;
 export const QUESTS: string[] = [];
