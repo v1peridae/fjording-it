@@ -134,6 +134,49 @@ const MIGRATIONS = [
 	`,
 	`
 	ALTER TABLE projects ADD COLUMN color TEXT;
+	`,
+	// Joy's puffin takes over the pond from the swan. Skins and orders stay as they were; only the names change.
+	`
+	UPDATE shop_items SET name = 'Midnight puffin', description = 'Extra dark. Excellent at code review.' WHERE kind = 'swan' AND skin = 'black' AND name = 'Black swan';
+	UPDATE shop_items SET name = 'Golden puffin', description = 'Shines brighter than your terminal theme.' WHERE kind = 'swan' AND skin = 'gold' AND name = 'Golden swan';
+	UPDATE shop_items SET name = 'Aurora puffin', description = 'Glows like the northern lights over the fjord.' WHERE kind = 'swan' AND skin = 'aurora' AND name = 'Aurora swan';
+	UPDATE shop_items SET name = 'Ghost puffin', description = 'Was it ever really there? Only the heartbeats know.' WHERE kind = 'swan' AND skin = 'ghost' AND name = 'Ghost swan';
+	UPDATE shop_items SET description = 'Puffins, fjords and cross-stitches for your laptop lid.' WHERE kind = 'prize' AND name = 'Fjording sticker sheet' AND description LIKE 'Swans,%';
+	`,
+	// The Cast, Bite, Reel fishing minigame. Catches are never edited, so Sea Glass is the sum of them.
+	`
+	CREATE TABLE fish (
+		key TEXT PRIMARY KEY,
+		name TEXT NOT NULL,
+		rarity TEXT NOT NULL CHECK (rarity IN ('common', 'uncommon', 'rare', 'legendary')),
+		base_points INTEGER NOT NULL,
+		min_weight REAL NOT NULL,
+		max_weight REAL NOT NULL,
+		active INTEGER NOT NULL DEFAULT 1,
+		sort INTEGER NOT NULL DEFAULT 0
+	);
+
+	CREATE TABLE fishing_catches (
+		id INTEGER PRIMARY KEY,
+		user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		fish_key TEXT NOT NULL REFERENCES fish(key),
+		rarity TEXT NOT NULL,
+		weight REAL NOT NULL,
+		points INTEGER NOT NULL,
+		sea_glass INTEGER NOT NULL DEFAULT 0,
+		caught_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	);
+	CREATE INDEX fishing_catches_user ON fishing_catches(user_id, caught_at);
+	CREATE INDEX fishing_catches_time ON fishing_catches(caught_at);
+
+	INSERT INTO fish (key, name, rarity, base_points, min_weight, max_weight, sort) VALUES
+		('herring', 'Herring', 'common', 10, 0.1, 0.6, 1),
+		('mackerel', 'Mackerel', 'common', 12, 0.3, 1.2, 2),
+		('cod', 'Atlantic cod', 'uncommon', 25, 1.0, 8.0, 3),
+		('trout', 'Sea trout', 'uncommon', 30, 0.8, 5.0, 4),
+		('salmon', 'Atlantic salmon', 'rare', 60, 2.0, 15.0, 5),
+		('halibut', 'Halibut', 'rare', 80, 5.0, 60.0, 6),
+		('kraken', 'Baby kraken', 'legendary', 250, 10.0, 40.0, 7);
 	`
 ];
 

@@ -2,18 +2,22 @@
 	import StitchedCard from '#lib/components/StitchedCard.svelte';
 	import ProjectCard from '#lib/components/ProjectCard.svelte';
 	import StitchIcon from '#lib/components/StitchIcon.svelte';
+	import Welcome from '#lib/components/Welcome.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	const pct = (h: number) => Math.min(100, (h / data.goal) * 100);
-	const percent = $derived(Math.floor(pct(data.logged)));
+	// Only approved hours earn the trip, so the percentage follows them (asked for in the beta channel).
+	const percent = $derived(Math.floor(pct(data.reviewed)));
 	const headline = $derived(
 		data.reviewed >= data.goal
 			? "You're coming to Norway! See you on the fjord."
-			: data.logged >= data.goal
-				? "You've logged enough hours. Ship them so we can review!"
-				: `You're ${percent}% of the way to meeting us in Norway!`
+			: data.shipped >= data.goal
+				? `You're ${percent}% of the way there, and enough hours are waiting for review!`
+				: data.logged >= data.goal
+					? "You've logged enough hours. Ship them so we can review!"
+					: `You're ${percent}% of the way to meeting us in Norway!`
 	);
 	const fmt = (h: number) => (Number.isInteger(h) ? h : h.toFixed(1));
 </script>
@@ -21,6 +25,10 @@
 <svelte:head>
 	<title>Fjording</title>
 </svelte:head>
+
+{#if data.welcome}
+	<Welcome goal={data.goal} />
+{/if}
 
 {#if data.challenge}
 	{@const nc = data.challenge}
@@ -53,11 +61,11 @@
 	<div
 		class="h-4 w-full overflow-hidden rounded-full bg-neutral-100"
 		role="progressbar"
-		aria-label="hours toward Norway"
+		aria-label="approved hours toward Norway"
 		aria-valuemin={0}
 		aria-valuemax={data.goal}
-		aria-valuenow={data.logged}
-		aria-valuetext="{fmt(data.logged)} of {data.goal} hours logged, {fmt(data.shipped)} shipped, {fmt(data.reviewed)} reviewed"
+		aria-valuenow={data.reviewed}
+		aria-valuetext="{fmt(data.reviewed)} of {data.goal} hours approved, {fmt(data.shipped)} shipped, {fmt(data.logged)} logged"
 	>
 		<div class="relative h-full w-full">
 			<div class="absolute inset-y-0 left-0 rounded-full bg-green-400/35 transition-[width] duration-700" style:width="{pct(data.logged)}%"></div>
@@ -71,7 +79,7 @@
 			<p class="text-[18px] leading-tight md:text-[22px] lg:whitespace-nowrap">
 				<span class="whitespace-nowrap"><span class="me-1 inline-block size-3 rounded-full bg-green-400/35"></span>{fmt(data.logged)} hrs <span class="text-[14px]">logged</span></span>
 				/ <span class="whitespace-nowrap"><span class="me-1 inline-block size-3 rounded-full bg-green-400/65"></span>{fmt(data.shipped)} hrs <span class="text-[14px]">shipped</span></span>
-				/ <span class="whitespace-nowrap"><span class="me-1 inline-block size-3 rounded-full bg-green-400"></span>{fmt(data.reviewed)} hrs <span class="text-[14px]">reviewed</span></span>
+				/ <span class="whitespace-nowrap"><span class="me-1 inline-block size-3 rounded-full bg-green-400"></span>{fmt(data.reviewed)} hrs <span class="text-[14px]">approved</span></span>
 			</p>
 		</div>
 		<p class="mt-1 text-[14px] leading-snug font-light">{data.tabloid}</p>

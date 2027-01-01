@@ -5,6 +5,8 @@
 
 	type Props = {
 		label: string;
+		/** A word shown under the icon, so it's clear what the button does. */
+		caption?: string;
 		/** A stitch icon, or `src` for an image icon from /static. */
 		icon?: IconName;
 		src?: string;
@@ -14,7 +16,7 @@
 		onopen?: () => void;
 	};
 
-	let { label, icon, src, size = 48, align = 'left', children, onopen }: Props = $props();
+	let { label, caption, icon, src, size = 48, align = 'left', children, onopen }: Props = $props();
 
 	const id = $props.id();
 	let button: HTMLButtonElement;
@@ -39,20 +41,20 @@
 
 <svelte:window onscroll={() => open && place()} onresize={() => open && place()} />
 
+<!-- Each button sits on a rounded square so it reads against busy scenery (asked for in the beta channel). -->
 <button
 	bind:this={button}
 	popovertarget={id}
 	aria-label={label}
 	title={label}
-	class="grid shrink-0 cursor-pointer place-items-center rounded-lg text-white transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-snow"
-	style:width="{size}px"
-	style:height="{size}px"
+	class="flex shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl bg-night/45 p-1.5 text-white backdrop-blur-[2px] transition-[transform,background-color] hover:scale-105 hover:bg-night/60 focus-visible:outline-2 focus-visible:outline-snow"
 >
 	{#if src}
-		<img {src} alt="" width={size} height={size} class="drop-shadow-[0_1px_2px_rgb(1_22_40/0.55)]" />
+		<img {src} alt="" width={size * 0.75} height={size * 0.75} class="drop-shadow-[0_1px_2px_rgb(1_22_40/0.55)]" />
 	{:else if icon}
-		<StitchIcon name={icon} {size} class="drop-shadow-[0_1px_1px_rgb(0_0_0/0.35)]" />
+		<StitchIcon name={icon} size={size * 0.75} class="drop-shadow-[0_1px_1px_rgb(0_0_0/0.35)]" />
 	{/if}
+	{#if caption}<span aria-hidden="true" class="font-averia text-[12px] leading-none">{caption}</span>{/if}
 </button>
 
 <div

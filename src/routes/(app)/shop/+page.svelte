@@ -9,8 +9,18 @@
 	const STATUS: Record<string, string> = { pending: 'on its way soon', fulfilled: 'sent', refunded: 'refunded' };
 	const date = (at: string) => new Date(at.replace(' ', 'T') + 'Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
+	// Sort options from Joy's shop design. Featured keeps the order set in the database.
+	let sort = $state<'featured' | 'low' | 'high'>('featured');
+	const sorted = $derived(
+		sort === 'featured' ? data.items : [...data.items].sort((a, b) => (sort === 'low' ? a.price - b.price : b.price - a.price))
+	);
+	const hoursFor = (price: number) => {
+		const h = price / data.perHour;
+		return Number.isInteger(h) ? h : h.toFixed(1);
+	};
+
 	// While the shop is closed, the islands float empty.
-	const slots = $derived(data.items.length ? data.items : Array.from({ length: 5 }, () => null));
+	const slots = $derived(sorted.length ? sorted : Array.from({ length: 5 }, () => null));
 </script>
 
 <svelte:head>
@@ -23,9 +33,9 @@
 		<p class="mt-2 max-w-[640px] text-[18px] leading-snug font-light">
 			Every approved hour pays out <b class="font-bold"><StitchIcon name="thread" em={0.8} class="align-[-0.05em] text-brown-400" /> {data.perHour} threads</b>.
 			{#if data.open}
-				Spend them here on prizes, or on swans from the bag in the pond.
+				Spend them here on prizes, or on puffins from the bag in the pond.
 			{:else}
-				We're still stocking the islands, so your threads will be waiting when the shop opens. Swans are already for sale from the bag in the pond.
+				We're still stocking the islands, so your threads will be waiting when the shop opens. Puffins are already for sale from the bag in the pond.
 			{/if}
 		</p>
 	</div>
@@ -41,6 +51,17 @@
 	<p class="mt-4 rounded-2xl border-2 border-neutral-200 bg-neutral-0 px-6 py-4 text-[16px] text-green-600">
 		You bought {form.bought}! We'll be in touch to send it over.
 	</p>
+{/if}
+
+{#if data.items.length > 1}
+	<div class="mt-6 flex items-center gap-2 border-b-2 border-dashed border-neutral-200 pb-3 font-averia text-[15px]">
+		<label for="sort" class="font-light">Sort by</label>
+		<select id="sort" bind:value={sort} class="cursor-pointer rounded-full border border-neutral-200 bg-neutral-0 px-3 py-1 text-[15px]">
+			<option value="featured">Featured</option>
+			<option value="low">Price: low to high</option>
+			<option value="high">Price: high to low</option>
+		</select>
+	</div>
 {/if}
 
 <ul class="mt-10 grid gap-x-2 gap-y-16 sm:grid-cols-2 lg:grid-cols-3" aria-label={data.open ? 'Prizes' : 'The shop is being stocked'}>
@@ -71,6 +92,7 @@
 					<p class="text-[16px] text-brown-400">
 						<StitchIcon name="thread" em={0.8} class="align-[-0.05em]" />
 						{item.price}{item.left !== null ? ` · ${item.left} left` : ''}
+						<span class="block text-[13px] italic">about {hoursFor(item.price)} approved hours</span>
 					</p>
 					<p class="line-clamp-3 text-[14px] leading-snug font-light">{item.description}</p>
 					<form

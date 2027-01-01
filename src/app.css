@@ -324,3 +324,9 @@
 	src: url('/fonts/Hershey-Noailles-Times-Duplex-Italic-Bold.otf') format('opentype');
 	font-display: swap;
 }
+
+/* Joy's puffin rocks from foot to foot as it goes. */
+@keyframes waddle-bob {
+	0%, 100% { transform: translateY(0) rotate(-3deg); }
+	50% { transform: translateY(-2px) rotate(3deg); }
+}

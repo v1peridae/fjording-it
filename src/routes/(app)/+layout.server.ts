@@ -2,6 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import { all } from '#lib/server/db.js';
 import { guestLists, pondSwans } from '#lib/server/swans.js';
 import { threads } from '#lib/server/stats.js';
+import { seaGlass } from '#lib/server/fishing.js';
 import { parseTheme, THEME_COOKIE } from '#lib/theme.js';
 import type { LayoutServerLoad } from './$types';
 
@@ -32,6 +33,7 @@ export const load: LayoutServerLoad = ({ locals, cookies }) => {
 			swans,
 			away,
 			balance: threads(user.id),
+			seaGlass: seaGlass(user.id),
 			items,
 			owned,
 			skin: user.swan_skin,

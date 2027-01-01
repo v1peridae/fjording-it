@@ -2,7 +2,8 @@
 	import { invalidateAll } from '$app/navigation';
 	import Popover from './Popover.svelte';
 	import Waves from './Waves.svelte';
-	import Swan from './Swan.svelte';
+	import Puffin from './Puffin.svelte';
+	import Fishing from './Fishing.svelte';
 	import Scenery from './Scenery.svelte';
 	import Checkbox from './Checkbox.svelte';
 	import SearchPill from './SearchPill.svelte';
@@ -18,6 +19,7 @@
 		swans: SwanT[];
 		away: string | null;
 		balance: number;
+		seaGlass: number;
 		items: Item[];
 		owned: string[];
 		skin: string | null;
@@ -26,7 +28,8 @@
 		blocked: Guest[];
 	};
 
-	let { swans, away, balance, items, owned, skin, open, permitted, blocked }: Props = $props();
+	let { swans, away, balance, seaGlass, items, owned, skin, open, permitted, blocked }: Props = $props();
+	let fishing: Fishing;
 
 	let busy = $state(false);
 	let message = $state('');
@@ -137,26 +140,37 @@
 			<Waves class="h-full" />
 		</div>
 
-		<div class="absolute top-[1.33%] right-0 h-[30.6%] w-[68.75%] [container-type:inline-size] [--swan-w:16.87cqw]">
+		<div class="absolute top-[1.33%] right-0 h-[30.6%] w-[68.75%] [container-type:inline-size] [--puffin-w:17cqw]">
 			{#each visitors as swan, i (swan.username)}
 				<div class="absolute inset-0" style:translate="0 {-4 - i * 3}%" style:scale="{0.62 - (i % 3) * 0.05}" style:transform-origin="bottom center">
-					<Swan skin={swan.skin} label="@{swan.username}'s swan is visiting" duration={48 + i * 9} delay={-i * 17} />
+					<Puffin skin={swan.skin} label="@{swan.username}'s puffin is visiting" duration={96 + i * 18} delay={-i * 34} />
 				</div>
 			{/each}
 			{#if mine}
-				<Swan skin={mine.skin} label="your swan" duration={42} />
+				<Puffin skin={mine.skin} label="your puffin" duration={84} pokeable />
 			{/if}
 		</div>
 
 		<div class="pointer-events-none absolute inset-x-0 bottom-0 h-[160.37%] overflow-hidden">
 			<Scenery src="/pond/fjord-cliffs.webp" width={2880} height={1275} class="absolute top-0 left-0 w-full" />
 		</div>
+
+		<!-- Joy's fishing rod leans over the water on the right; it opens the fishing minigame. -->
+		<button
+			type="button"
+			aria-label="Go fishing"
+			title="Go fishing"
+			class="group absolute right-[3%] bottom-[30%] w-[5.4%] origin-bottom cursor-pointer transition-transform hover:-rotate-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-snow"
+			onclick={() => fishing.show()}
+		>
+			<img src="/fishing/rod.webp" alt="" width="114" height="479" draggable="false" class="block h-auto w-full drop-shadow-[0_2px_2px_rgb(1_22_40/0.35)] select-none dark:brightness-[0.85]" />
+		</button>
 	</div>
 
 	<!-- Controls sit on the footer, not the stage, so they stay on screen when the stage is wider than the viewport. -->
 	<div class="absolute inset-x-0 bottom-0 flex items-center justify-between px-3 pb-4 md:px-[60px] md:pb-8">
 		<div class="flex items-center gap-2">
-			<Popover label="Swan shop" src="/icons/shopping-bag.svg" onopen={() => ((selected = null), (message = ''))}>
+			<Popover label="Puffin shop" caption="Shop" src="/icons/shopping-bag.svg" onopen={() => ((selected = null), (message = ''))}>
 				{#snippet children()}
 					{#snippet body()}
 						<div class="flex justify-between text-[18px] leading-[1.4] font-bold">
@@ -167,15 +181,15 @@
 								>
 							{/each}
 						</div>
-						<SearchPill bind:value={shopQuery} placeholder="Search swans..." />
+						<SearchPill bind:value={shopQuery} placeholder="Search puffins..." />
 						<div class="flex flex-wrap gap-2">
 							{#if tab === 'owned'}
-								{@render shopItem({ id: 0, name: 'Plain swan', description: 'The classic. Always yours.', price: 0, skin: null })}
+								{@render shopItem({ id: 0, name: 'Plain puffin', description: 'The classic. Always yours.', price: 0, skin: null })}
 							{/if}
 							{#each shown as item (item.id)}
 								{@render shopItem(item)}
 							{:else}
-								{#if tab === 'shop'}<p class="text-[14px] text-brown-400 italic">You own every swan. Show-off.</p>{/if}
+								{#if tab === 'shop'}<p class="text-[14px] text-brown-400 italic">You own every puffin. Show-off.</p>{/if}
 							{/each}
 						</div>
 						{#if tab === 'shop' && selected}
@@ -198,18 +212,18 @@
 				{/snippet}
 			</Popover>
 
-			<Popover label="Send your swan visiting" src="/icons/chevrons-right.svg" onopen={() => ((message = ''), (visitQuery = ''), (visitResults = []))}>
+			<Popover label="Send your puffin visiting" caption="Visit" src="/icons/chevrons-right.svg" onopen={() => ((message = ''), (visitQuery = ''), (visitResults = []))}>
 				{#snippet children({ close })}
 					{#snippet body()}
 						{#if away}
-							<p class="text-[16px] leading-tight">Your swan is paddling around <b>@{away}</b>'s pond.</p>
+							<p class="text-[16px] leading-tight">Your puffin is waddling around <b>@{away}</b>'s pond.</p>
 							<button
 								disabled={busy}
 								class="cursor-pointer rounded-lg bg-neutral-1000 p-2 text-[16px] text-neutral-0 hover:bg-neutral-1000/85 disabled:opacity-50"
-								onclick={async () => (await act({ action: 'home' })) && close()}>Call your swan home</button
+								onclick={async () => (await act({ action: 'home' })) && close()}>Call your puffin home</button
 							>
 						{:else}
-							<p class="text-[16px] leading-tight text-brown-400">Send your swan to swim in a friend's pond.</p>
+							<p class="text-[16px] leading-tight text-brown-400">Send your puffin to waddle round a friend's pond.</p>
 						{/if}
 						<SearchPill
 							bind:value={visitQuery}
@@ -232,7 +246,7 @@
 			</Popover>
 		</div>
 
-		<Popover label="Visitation settings" src="/icons/settings.svg" size={40} align="right" onopen={resetSettings}>
+		<Popover label="Visitation settings" caption="Settings" src="/icons/settings.svg" size={40} align="right" onopen={resetSettings}>
 			{#snippet children({ close })}
 				{#snippet body()}
 					<SearchPill
@@ -250,7 +264,7 @@
 					<div class="rounded-lg bg-neutral-0 p-3">
 						<Checkbox
 							bind:checked={settingsOpen}
-							label="Allow other users to send you their swans?"
+							label="Allow other users to send you their puffins?"
 							description="Checking this box will allow visitors who aren't whitelisted. Any guests who visit will automatically be added to the 'permitted guests' section unless explicitly removed."
 						/>
 					</div>
@@ -293,6 +307,8 @@
 	</div>
 </footer>
 
+<Fishing bind:this={fishing} {seaGlass} />
+
 {#snippet shopItem(item: Item)}
 	{@const equipped = (item.skin ?? null) === skin}
 	<button
@@ -307,7 +323,7 @@
 		}}
 	>
 		<span class="grid h-16 w-full place-items-center overflow-hidden rounded bg-neutral-200">
-			<img src="/pond/swan.webp" alt="" class="h-12 w-auto -scale-x-100 {skinClass(item.skin)}" />
+			<img src="/puffin/swim-right.webp" alt="" class="h-12 w-auto {skinClass(item.skin)}" />
 		</span>
 		<span class="text-[12px] leading-[1.4] font-bold">{item.name}</span>
 		<span class="text-[10px] leading-tight italic">

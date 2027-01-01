@@ -70,20 +70,51 @@ export const NORTHERN_CHALLENGE = {
 export const HACK_CLUB_PRIVACY = 'https://hackclub.com/privacy-and-terms/';
 
 export const TABLOIDS = [
-	'Local swan refuses to leave fjord until your project compiles.',
+	'Local puffin refuses to leave fjord until your project compiles.',
 	'BREAKING: Norwegian ferry captain reportedly "very excited" to meet you.',
 	'Scientists confirm fjords are 40% more beautiful when you have shipped something.',
 	'Experts warn: unshipped side projects may be visible from space.',
-	'Swan spotted reading your README. Says it "needs more screenshots."',
+	'Puffin spotted reading your README. Says it "needs more screenshots."',
 	'Fjord water temperature: cold. Your commit streak: hopefully not.',
 	'Area teen logs one more hour, immediately feels the Arctic breeze.',
 	'Reindeer union demands better documentation from all participants.',
 	'Midnight sun not until June, but your laptop screen is doing its best.',
 	'Trolls under Norwegian bridges now accepting pull requests.',
-	'Hackatime heartbeat detected. Swans cautiously optimistic.',
+	'Hackatime heartbeat detected. Puffins cautiously optimistic.',
 	'Tabloid exclusive: the fjord has been carved for exactly 10,000 years waiting for you.',
 	'Brown cheese industry braces for record demand this April.',
-	'Report: 9 out of 10 swans prefer projects with a live demo link.',
+	'Report: 9 out of 10 puffins prefer projects with a live demo link.',
 	'Viking longship builders say your refactor "looks seaworthy."',
 	'Fog rolls over the fjord; developers blame it on an unclosed tag.'
 ];
+
+/** What your puffin says when you poke it in the pond. */
+export const POKE_LINES = [
+	'Hei hei!',
+	'Have you pushed your commits today?',
+	'I dream of shipped projects.',
+	'Fish first, code second. Okay, code first.',
+	'Pokes are free. Threads are not.',
+	'Did you write a journal entry? Reviewers love those.',
+	'Norway in April. Keep going!',
+	'I waddle, therefore I am.',
+	"That tickles! Go log some hours.",
+	'My beak is for fish, not for merge conflicts.',
+	'Psst. Screenshots in your journal help a lot.',
+	'Brr. The fjord is cold, but your streak is warm.'
+];
+
+/**
+ * Fishing minigame. Placeholders until the program sets them (PRD section 11).
+ * Sea Glass only buys looks, never prizes.
+ */
+export const FISHING = {
+	/** Seconds between catches, so the endpoint can't be spammed faster than a real cast. */
+	cooldownSeconds: 3,
+	/** Most Sea Glass anyone can fish up in one America/New_York day. */
+	dailySeaGlassCap: 50,
+	/** How likely each rarity is, out of the total. */
+	rarityWeights: { common: 60, uncommon: 28, rare: 10, legendary: 2 },
+	/** Sea Glass for one catch of each rarity, before the daily cap. */
+	seaGlass: { common: 1, uncommon: 2, rare: 5, legendary: 15 }
+} as const;

@@ -1,130 +1,111 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import StitchedCard from '#lib/components/StitchedCard.svelte';
+	import Clouds from '#lib/components/Clouds.svelte';
+	import Scenery from '#lib/components/Scenery.svelte';
+	import Waves from '#lib/components/Waves.svelte';
+	import Wordmark from '#lib/components/Wordmark.svelte';
 	import type { PageProps } from './$types';
+
 	let { data, form }: PageProps = $props();
 	let sending = $state(false);
+
+	const entry = $derived('entry' in data);
 </script>
 
 <svelte:head>
-	<title>fjording it</title>
-	<meta name="description" content="40 teens will be in a fjord in norway this april" />
+	<title>Fjording</title>
+	<meta name="description" content="Code passion projects, get prizes, and come to a fjord in Norway this April. A Hack Club program for teens." />
 </svelte:head>
 
-{#if 'entry' in data}
-	<main
-		data-theme={data.theme}
-		class="flex min-h-dvh flex-col items-center justify-center gap-8 bg-neutral-100 px-5 py-16 font-averia leading-normal text-neutral-1000 selection:bg-blue-200/60 selection:text-neutral-1000 dark:selection:bg-blue-200 dark:selection:text-night"
-	>
-		<h1 class="font-display text-[45px] font-medium italic md:text-[64px]">Fjording</h1>
-		<StitchedCard class="w-full max-w-md" inner="flex flex-col items-center gap-5 text-center">
-			{#if data.notInvited}
-				<p class="text-[22px]">
-					This beta is invite-only :) Please let @lou know if you're facing any issues!
-				</p>
-			{:else}
-				{#if data.signedOut}
-					<p class="text-[22px]">You're signed out.</p>
-				{/if}
-				<p class="text-[20px]">Sign in with your Hack Club account to see your projects.</p>
-				<a
-					href="/auth/login"
-					class="rounded-[15px] border-2 border-neutral-200 bg-wood px-5 py-3 text-[20px] leading-5 font-light text-snow shadow-card transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brown-400"
-					>Sign in with Hack Club</a
-				>
-			{/if}
-		</StitchedCard>
-	</main>
-{:else}
-	<main class="flex min-h-dvh p-4">
-		<div
-			class="@container relative isolate m-auto flex w-full flex-col items-center px-5 py-14 before:absolute before:inset-y-0 before:inset-x-[1.1%] before:-z-1 before:opacity-90 before:paper md:aspect-[1000/720] md:w-[min(1000px,100%,max(680px,(100dvh_-_64px)*1000/720))] md:p-0"
-		>
-			<a
-				href={data.signedIn ? '/home' : '/auth/login'}
-				class="absolute top-4 right-6 font-literatura text-[14px] font-bold tracking-[0.03em] italic underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:top-[3.4cqw] md:right-[4.4cqw] md:text-[max(1.4cqw,12px)]"
-				>{data.signedIn ? 'your projects →' : 'sign in →'}</a
-			>
-			<div class="relative flex items-center md:mt-[5cqw] md:h-[13cqw]">
-				<h1
-					class="font-pirate-3d text-[16cqw] underline decoration-from-font [text-decoration-skip-ink:none] [text-underline-position:from-font] md:text-[9.2cqw]"
-				>
-					fjording it
-				</h1>
-				<span
-					class="absolute top-[15.5cqw] right-[0.9cqw] font-times text-[3.1cqw] tracking-[-0.05em] whitespace-nowrap md:top-[10cqw] md:right-[0.5cqw] md:text-[max(1.8cqw,12px)]"
-				>hack club</span>
-			</div>
-			<p class="mt-3 text-center text-[24px] text-balance md:mt-[1.1cqw] md:h-[3cqw] md:text-[4cqw]">
-				40 teens will be in a
-				<a
-					href="https://en.wikipedia.org/wiki/Fjord"
-					target="_blank"
-					rel="noreferrer"
-					class="cursor-help">fjord</a
-				>
-				in norway this april
-			</p>
-			<div
-				class="mt-6 h-[24cqw] w-[84cqw] flex-none bg-[url(/fjord.png)] bg-cover bg-fixed bg-center mask-[url(/birds.png)] mask-size-[100cqw_100cqw] mask-position-[-8cqw_-38cqw] mask-no-repeat md:mt-[2.7cqw]"
-				role="img"
-				aria-label="three birds flying over a fjord"
-			></div>
+<!-- The landing page from Joy's design: the stitched wordmark over the fjord. -->
+<div
+	data-theme={data.theme}
+	class="relative isolate flex min-h-dvh flex-col overflow-x-clip bg-neutral-100 font-display leading-normal text-neutral-1000 selection:bg-blue-200/60"
+>
+	<Clouds />
+	<header class="relative z-10 flex items-center justify-end px-5 pt-5 md:px-10 md:pt-8">
+		{#if entry || !('signedIn' in data) || !data.signedIn}
+			<a href="/auth/login" class="flex items-center gap-2 text-[20px] italic opacity-75 transition-opacity hover:opacity-100">
+				Log in <img src="/icons/chevrons-right.svg" alt="" width="22" height="22" class="icon-ink" />
+			</a>
+		{:else}
+			<a href="/home" class="flex items-center gap-2 text-[20px] italic opacity-75 transition-opacity hover:opacity-100">
+				Your projects <img src="/icons/chevrons-right.svg" alt="" width="22" height="22" class="icon-ink" />
+			</a>
+		{/if}
+	</header>
 
-			<section class="mt-7 w-full text-center md:mt-[2.5cqw] md:w-[58cqw]">
-				<h2 class="mb-3.5 -translate-y-3 text-[26px] md:mb-[1cqw] md:-translate-y-[1cqw] md:text-[3.6cqw]">do you wanna join them?</h2>
-				{#if form?.success}
-					<p class="grid h-12 place-items-center text-[16px] md:h-[5cqw] md:text-[max(1.8cqw,14px)]">
-						you're in! keep an eye on your inbox
+	<main class="relative z-10 mx-auto flex w-full max-w-[1100px] flex-col items-center px-5 pt-8 text-center md:pt-14">
+		<p class="text-[18px] leading-snug italic md:text-[24px]">Code passion projects. Get prizes. Come to Norway this April.</p>
+		<h1 class="mt-4 w-full md:mt-6">
+			<Wordmark variant="stitch" class="mx-auto w-[min(100%,760px)] text-green-600" />
+		</h1>
+
+		<div class="mt-8 w-full max-w-[420px] font-averia">
+			{#if 'entry' in data}
+				{#if data.notInvited}
+					<p class="rounded-2xl bg-neutral-0/90 px-5 py-3 text-[18px] shadow-card">
+						This beta is invite-only :) Please let @lou know if you're facing any issues!
 					</p>
 				{:else}
-					<form
-						class="flex flex-col gap-2 md:flex-row md:gap-[1.2cqw]"
-						method="POST"
-						use:enhance={() => {
-							sending = true;
-							return async ({ update }) => {
-								await update();
-								sending = false;
-							};
-						}}
+					{#if data.signedOut}<p class="mb-2 text-[18px]">You're signed out.</p>{/if}
+					<a
+						href="/auth/login"
+						class="inline-flex items-center gap-2 rounded-full bg-neutral-0 px-6 py-3 text-[17px] italic shadow-card transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-1000"
+						>Sign in with your Hack Club account <span aria-hidden="true">→</span></a
 					>
-						<input
-							type="email"
-							name="email"
-							placeholder="awesomesauce@hackclub.com"
-							aria-label="your email"
-							autocomplete="email"
-							maxlength="254"
-							value={form?.email ?? ''}
-							required
-							class="h-12 w-full min-w-0 flex-none rounded-none border border-ink bg-cream px-3.5 font-pirate-3d text-[18px] text-ink placeholder:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:h-[5cqw] md:w-auto md:flex-1 md:px-[1.6cqw] md:text-[max(2.4cqw,16px)]"
-						/>
-						<div class="absolute -left-[9999px]" aria-hidden="true">
-							<input type="text" name="website" tabindex="-1" autocomplete="off" />
-						</div>
-						<button
-							disabled={sending}
-							class="h-12 w-full cursor-pointer bg-ink font-pirate-3d text-[20px] text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-wait disabled:opacity-60 md:h-[5cqw] md:w-[14cqw] md:text-[max(2cqw,14px)]"
-						>
-							i'm in
-						</button>
-					</form>
 				{/if}
+			{:else if form?.success}
+				<p class="rounded-full bg-neutral-0 px-6 py-3 text-[17px] shadow-card">You're in! Keep an eye on your inbox.</p>
+			{:else}
+				<form
+					method="POST"
+					class="flex items-center rounded-full bg-neutral-0 p-1.5 ps-5 shadow-card focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-neutral-1000"
+					use:enhance={() => {
+						sending = true;
+						return async ({ update }) => {
+							await update();
+							sending = false;
+						};
+					}}
+				>
+					<input
+						type="email"
+						name="email"
+						placeholder="Enter your email to get started"
+						aria-label="Your email"
+						autocomplete="email"
+						maxlength="254"
+						value={form?.email ?? ''}
+						required
+						class="min-w-0 flex-1 bg-transparent text-[16px] italic outline-none placeholder:text-neutral-1000/70"
+					/>
+					<div class="absolute -left-[9999px]" aria-hidden="true">
+						<input type="text" name="website" tabindex="-1" autocomplete="off" />
+					</div>
+					<button
+						disabled={sending}
+						aria-label="Sign up"
+						class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-neutral-1000 text-neutral-0 disabled:cursor-wait disabled:opacity-60"
+						>→</button
+					>
+				</form>
 				{#if form?.error}
-					<p class="mt-2.5 text-[14px] text-rust md:mt-[0.8cqw] md:text-[max(1.4cqw,13px)]">
-						{form.error}
-					</p>
-				{:else if data.signups !== null}
-					<p class="mt-3 text-[22px] text-balance md:mt-[0.8cqw] md:text-[max(2.2cqw,17px)]">
-						{data.signups}/2000 <span class="whitespace-nowrap">sign ups</span> to launch
-					</p>
+					<p class="mt-2 text-[14px] text-rust">{form.error}</p>
+				{:else if 'signups' in data && data.signups !== null}
+					<p class="mt-3 text-[16px]">{data.signups}/2000 sign ups to launch</p>
 				{/if}
-			</section>
-
-			<p
-				class="mt-16 text-center font-literatura text-[12px] font-bold tracking-[0.03em] text-balance italic md:absolute md:inset-x-0 md:top-[66.6cqw] md:mt-0 md:text-[max(1.2cqw,11px)] md:whitespace-nowrap"
-			>made with love by @guac, @johnny and @lou from hack club</p>
+			{/if}
 		</div>
 	</main>
-{/if}
+
+	<!-- Joy's cliffs and river, with the pond's water topper behind them. -->
+	<div aria-hidden="true" class="pointer-events-none relative mt-auto aspect-[1440/500] w-[max(100%,760px)] self-center [container-type:inline-size]">
+		<div class="absolute inset-x-0 bottom-0 h-[55%] bg-water"></div>
+		<div class="absolute inset-x-0 bottom-[54%] h-[20%] [--u:calc(100cqw/1440)]"><Waves class="h-full" /></div>
+		<Scenery src="/pond/fjord-cliffs.webp" width={2880} height={1275} class="absolute bottom-0 left-0 w-full" />
+	</div>
+	<p class="absolute inset-x-0 bottom-3 z-10 text-center font-averia text-[13px] text-snow italic">
+		Made with love by @guac, @johnny, @lou and Joy from Hack Club
+	</p>
+</div>

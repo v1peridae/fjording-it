@@ -39,7 +39,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 				"SELECT * FROM shop_items WHERE id = ? AND kind = 'swan' AND active = 1",
 				body.item
 			);
-			if (!item) error(404, "that swan isn't for sale");
+			if (!item) error(404, "that puffin isn't for sale");
 			tx(() => {
 				if (
 					one(
@@ -71,7 +71,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 					user.id,
 					body.skin
 				);
-				if (!owned) error(400, "you don't own that swan");
+				if (!owned) error(400, "you don't own that puffin");
 			}
 			run('UPDATE users SET swan_skin = ? WHERE id = ?', body.skin, user.id);
 			break;
@@ -83,7 +83,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 				String(body.username).replace(/^@/, '')
 			);
 			if (!host) error(404, 'no fjorder by that name');
-			if (host.id === user.id) error(400, 'your swan is already home');
+			if (host.id === user.id) error(400, 'your puffin is already home');
 			if (!mayVisit(host, user.id)) error(403, `@${host.username} isn't taking visitors right now`);
 			tx(() => {
 				run('UPDATE users SET visiting_id = ? WHERE id = ?', host.id, user.id);

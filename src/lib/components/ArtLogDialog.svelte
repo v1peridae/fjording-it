@@ -36,7 +36,7 @@
 			Recorded art time on <a class="underline" href="https://lapse.hackclub.com" target="_blank" rel="noreferrer">Lapse</a>? Log it here so
 			it counts toward Norway. Paste the link to the timelapse itself. A reviewer watches it before the hours are approved, so log the time the video shows.
 		</p>
-		<Field label="What did you make?" name="title" required maxlength={100} placeholder="Sprites for the swan" value={values.title} />
+		<Field label="What did you make?" name="title" required maxlength={100} placeholder="Sprites for the puffin" value={values.title} />
 		<Field label="Lapse link" name="lapse" type="url" required pattern="https://([^\/]+\.)?lapse\.hackclub\.com/.+" title="A link to your timelapse on lapse.hackclub.com" placeholder="https://lapse.hackclub.com/..." value={values.lapse} />
 		<Field label="Hours" name="hours" type="number" required min="0.1" max="24" step="0.1" placeholder="1.5" value={values.hours} />
 		<label class="flex flex-col gap-[5px] text-[17px] leading-none font-light">

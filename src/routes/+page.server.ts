@@ -96,7 +96,7 @@ export const load: PageServerLoad = async ({ locals, url, cookies }) => {
 		const pending = recount();
 		if (signups === null) await pending;
 	}
-	return { signups, signedIn: !!locals.user };
+	return { signups, signedIn: !!locals.user, theme: 'light' as const };
 };
 
 export const actions: Actions = {
