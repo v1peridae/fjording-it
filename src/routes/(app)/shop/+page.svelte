@@ -25,10 +25,8 @@
 			(i) => (category === 'all' || i.category === category) && (!cheap || i.price <= 100)
 		)
 	);
-	const hoursFor = (price: number) => {
-		const h = price / data.perHour;
-		return Number.isInteger(h) ? h : h.toFixed(1);
-	};
+	// Whole hours, rounded up, so a prize never looks cheaper than it is.
+	const hoursFor = (price: number) => Math.ceil(price / data.perHour);
 
 	// With nothing to show, the islands float empty.
 	const slots = $derived(sorted.length ? sorted : Array.from({ length: 3 }, () => null));
