@@ -106,6 +106,9 @@
 		<Scenery src="/pond/fjord-cliffs.webp" width={2880} height={1275} class="absolute bottom-0 left-0 w-full" />
 	</div>
 	<p class="absolute inset-x-0 bottom-3 z-10 text-center font-averia text-[13px] text-snow italic">
-		Made with love by @guac, @johnny, @lou and Joy from Hack Club
+		Made with love by
+		<a href="https://hackclub.slack.com/team/U0AA446NTJA" class="underline underline-offset-2 hover:text-white">@johnny</a>,
+		<a href="https://hackclub.slack.com/team/U06EMBJH71S" class="underline underline-offset-2 hover:text-white">@lou</a> and
+		<a href="https://hackclub.slack.com/team/U09G78T3MM2" class="underline underline-offset-2 hover:text-white">Joy</a> from Hack Club
 	</p>
 </div>

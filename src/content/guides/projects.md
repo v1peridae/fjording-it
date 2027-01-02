@@ -9,14 +9,14 @@ color: navy
 
 ## Start a project
 
-Press **Start your first project** on your home page. Give it a title, a short description and a banner image, then pick a thread colour for its stitches.
+Hit **Start your first project** on your home page. Give it a name, a short description and a banner image, then pick a thread colour for its stitches.
 
 ## Journals
 
-Journal entries ("stitches") tell the story of your project. Write them in markdown, paste or drop screenshots straight in, and use the toolbar for headings, lists and links. Lists keep going when you press Enter, and Tab nests a bullet. Any Hackatime hours that aren't in an entry yet get attached to the next one you post.
+Stitches are your project's journal. You write them in markdown, and you can paste or drag screenshots right in. The toolbar does headings, lists and links. Press Enter to keep a list going, and Tab to indent a bullet. Any Hackatime hours that aren't in a stitch yet get added to the next one you post.
 
-A good entry answers: what did you make since last time, what got in your way, and how did you get past it? You can ship without journals, but reviewers read them next to the repo and demo to understand where your hours went.
+A good stitch says what you made since last time, what got in your way, and how you got past it. You can ship without any, but reviewers read them alongside your repo and demo to see where your hours went, so they really help.
 
 ## Shipping
 
-When your project is ready for someone else to try, ship it. [How to ship without getting sent back](/guides/shipping) has the checklist and the common mistakes.
+Once someone else could try your project, ship it! [How to ship without getting sent back](/guides/shipping) has the checklist and the common mistakes.

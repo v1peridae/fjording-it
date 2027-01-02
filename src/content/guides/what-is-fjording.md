@@ -1,37 +1,37 @@
 ---
 title: What is Fjording? Who runs it?
 author: Fjording team
-description: An explanation of Fjording, how it works, how it's funded, and who it's meant to benefit.
+description: What Fjording is, how it works, and who's behind it.
 order: 1
 cardImage: /puffin/standing.webp
 stitch: v
 color: navy
 ---
 
-## What Fjording is
+## So what is it?
 
-Fjording is a Hack Club program for teenagers. You build real projects, log the time you spend on them, and ship them for review. Reach {{GOAL_HOURS}} approved hours to earn your place on a trip to a fjord in Norway in April 2027.
+Fjording is a Hack Club program for teenagers. You build projects, track the time you put in, and ship them to get reviewed. Get to {{GOAL_HOURS}} approved hours and you earn a spot on our trip to a fjord in Norway in April 2027.
 
 ## How it works
 
-1. **Build.** Make something real: an app, a game, a tool, a board. It has to be open source.
-2. **Log time.** Code time comes from Hackatime. Art time comes from Lapse timelapses.
-3. **Stitch.** Write journal entries ("stitches") as you go, with screenshots.
-4. **Ship.** Submit the project with its repo and a demo anyone can try.
-5. **Get reviewed.** A person checks it and approves your hours.
+1. **Build something.** An app, a game, a tool, a circuit board. It just has to be open source.
+2. **Track your time.** Hackatime counts your coding. Lapse counts your art.
+3. **Write stitches.** These are journal entries about what you did, with screenshots.
+4. **Ship it.** Send in your repo and a demo that anyone can open.
+5. **Get reviewed.** A real person looks at it and approves your hours.
 
-## Who it's for
+## Can I join?
 
-Fjording is open to teens aged 13 to 18 with a verified Hack Club account. You don't need to be an expert. A first personal website counts as much as a compiler.
+If you're 13 to 18 and have a verified Hack Club account, yes! You don't have to be good at this yet. Your first personal website counts just as much as someone's compiler.
 
 ## The trip
 
-Your stay in Norway is covered. Getting there is partly funded through travel help such as stipends, so it isn't a fully paid flight. Program details can still change, and these guides will follow them.
+We cover your stay in Norway. Getting there is only partly covered, through things like travel stipends, so it's not a free flight. Some details might still change, and we'll update these guides when they do.
 
 ## Who runs it
 
-Fjording is a Hack Club program, made by @guac, @johnny and @lou, with art and design by Joy. Hack Club is a nonprofit network of teen coders, funded by donations.
+Fjording is run by Hack Club, a nonprofit for teen coders that's funded by donations. It's made by [@johnny](https://hackclub.slack.com/team/U0AA446NTJA) and [@lou](https://hackclub.slack.com/team/U06EMBJH71S), with art and design by [Joy](https://hackclub.slack.com/team/U09G78T3MM2). If you have a question, say hi to any of us on Slack.
 
 ## Credits
 
-Illustrations by Joy. Type is set in Averia Serif Libre and Fraunces, both under the SIL Open Font License.
+All the illustrations are Joy's. The fonts are Averia Serif Libre and Fraunces, both under the SIL Open Font License.

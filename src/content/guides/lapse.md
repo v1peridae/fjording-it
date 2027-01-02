@@ -9,12 +9,12 @@ color: lime
 
 ## What Lapse is
 
-[Lapse](https://lapse.hackclub.com) is Hack Club's timelapse recorder. It takes timestamped snapshots of your screen or camera while you work, then turns them into a sped-up video. It's made for the work Hackatime can't see, like art, 3D modelling and hardware.
+[Lapse](https://lapse.hackclub.com) is Hack Club's timelapse recorder. While you work, it takes timestamped snapshots of your screen or camera, then turns them into a sped-up video. It's for the stuff Hackatime can't see, like art, 3D modelling and hardware.
 
-A few things worth knowing:
+Good to know:
 
 - Snapshots are encrypted on your device before they're uploaded.
-- Before you publish, you can cut out any snapshots you don't want seen (your messages, say).
+- You can cut any snapshots you don't want people to see before you publish, like your messages.
 - Published timelapses can be public or unlisted.
 - Lapse is still in closed beta, so a new account may need approving before you can record.
 
@@ -24,10 +24,10 @@ A few things worth knowing:
 2. On your Fjording project page, press **+ Add art log**.
 3. Paste the link to the timelapse, say what you made, and enter the hours the video covers.
 
-Logs have to link to lapse.hackclub.com, and each timelapse can be logged once. A reviewer watches it before the hours are approved, so log the time the video actually shows. If a two-hour video says five hours, the reviewer will notice, and so will the puffin.
+The link has to be a lapse.hackclub.com one, and you can only log each timelapse once. A reviewer watches it before approving the hours, so only log what the video shows. If a two-hour video says five hours, they'll notice (and so will the puffin).
 
 ## Tips
 
-- Record in one go where you can. One long timelapse is easier to review than twelve tiny ones.
+- Try to record in one go. One long timelapse is way easier to review than twelve tiny ones.
 - Say what you're making in the title, like "Walk cycle for the puffin sprite".
-- Mention the art in a journal entry too, with a screenshot of the finished piece, so reviewers see how it fits the project.
+- Post a stitch about the art too, with a screenshot of the finished piece, so reviewers see where it fits in your project.

@@ -1,7 +1,7 @@
 ---
 title: Picking your first project
 author: Fjording team
-description: Staring at an empty folder? Four ideas, from a gentle stroll to a proper climb.
+description: Staring at an empty folder? Here are four ideas to get you going.
 order: 8
 stitch: x
 color: navy
@@ -9,26 +9,26 @@ color: navy
 
 ## Start smaller than you think
 
-The best first project is one you'll actually finish. You can always ship it again later with more in it, and a finished small thing beats a half-built enormous one every time.
+Your first project should be one you'll actually finish. You can always add more and ship it again later. A small finished thing is better than a huge half-built one.
 
-A good project for Fjording is something you care about, that other people can try, and that you can explain in a sentence.
+Pick something you care about, that other people can try, and that you can explain in one sentence.
 
 ## Personal website
 
-An ideal first project. Write it in HTML and CSS, put your projects and interests on it, and host it free on GitHub Pages. Every new thing you build later gets a home here.
+A great place to start. Make it with HTML and CSS, put your projects and the things you like on it, and host it for free on GitHub Pages. Everything you build after that gets a home there.
 
 ## Platformer
 
-For beginners to game development. [Godot](https://godotengine.org) is free and open source, and a little character that runs and jumps is a great first game. Export it for the web and upload it to itch.io, and anyone can play it in their browser.
+If you've never made a game, start here. [Godot](https://godotengine.org) is free and open source, and a little guy who runs and jumps is a perfect first game. Export it for the web, put it on itch.io, and anyone can play it in their browser.
 
 ## Visual novel
 
-For the storyteller. [Ren'Py](https://www.renpy.org) is a free engine for visual novels, written in Python. Your writing and art both count: log the code with Hackatime and the drawing with Lapse.
+If you like writing stories. [Ren'Py](https://www.renpy.org) is a free visual novel engine that uses Python. Your code counts through Hackatime and your drawing counts through Lapse.
 
 ## Minecraft mod
 
-For the tinkerer. Mods are written in Java, and you can add new blocks, mobs or tools to a game you already know inside out. Put the mod file in a GitHub Release so people can download it.
+If you already know Minecraft inside out. Mods are written in Java, and you can add new blocks, mobs or tools. Put the mod file on a GitHub Release so people can download it.
 
 ## Still stuck?
 
-Build something that fixes an annoyance in your own day, like a timetable, a reminder bot or a tool for your club. Or ask in the Hack Club Slack, where people are always happy to throw ideas around.
+Fix something that bugs you every day, like your timetable or a tool your club needs. Or ask in the Hack Club Slack. People there love throwing ideas around.
