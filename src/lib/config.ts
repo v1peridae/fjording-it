@@ -1,5 +1,7 @@
 export const GOAL_HOURS = 100;
 export const THREADS_PER_HOUR = 10;
+/** What an hour of approved work is worth in prizes. A prize's price is its dollar value over this, in threads. */
+export const USD_PER_HOUR = 3.5;
 export const PROGRAM_START = '2026-11-15';
 export const SHOP_OPEN = false;
 export const MIN_SHIP_HOURS = 1;

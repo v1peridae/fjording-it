@@ -1,5 +1,5 @@
 import { Marked } from 'marked';
-import { FISHING, GOAL_HOURS, MIN_SHIP_HOURS, PROGRAM_START, SHIP_CHECKLIST, THREADS_PER_HOUR } from '#lib/config.js';
+import { FISHING, USD_PER_HOUR, GOAL_HOURS, MIN_SHIP_HOURS, PROGRAM_START, SHIP_CHECKLIST, THREADS_PER_HOUR } from '#lib/config.js';
 
 /**
  * Guides are markdown files in src/content/guides, so anyone can add or fix one
@@ -39,6 +39,7 @@ const list = (items: { label: string; description?: string }[]) =>
 const values: Record<string, string> = {
 	GOAL_HOURS: String(GOAL_HOURS),
 	THREADS_PER_HOUR: String(THREADS_PER_HOUR),
+	USD_PER_HOUR: USD_PER_HOUR.toFixed(2),
 	DAILY_SEA_GLASS_CAP: String(FISHING.dailySeaGlassCap),
 	PROGRAM_START: start,
 	MIN_SHIP_HOURS: hours(MIN_SHIP_HOURS),

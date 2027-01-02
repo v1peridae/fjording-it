@@ -84,6 +84,7 @@ export type ShopItem = {
 	id: number;
 	kind: 'prize' | 'swan';
 	category: string | null;
+	usd: number | null;
 	name: string;
 	description: string;
 	price: number;

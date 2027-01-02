@@ -110,7 +110,7 @@
 					<p class="text-[16px] text-brown-400">
 						<StitchIcon name="thread" em={0.8} class="align-[-0.05em]" />
 						{item.price}{item.left !== null ? ` · ${item.left} left` : ''}
-						<span class="block text-[13px] italic">about {hoursFor(item.price)} approved hours</span>
+						<span class="block text-[13px] italic">~{hoursFor(item.price)} approved hours</span>
 					</p>
 					<p class="line-clamp-3 text-[14px] leading-snug font-light">{item.description}</p>
 					<form

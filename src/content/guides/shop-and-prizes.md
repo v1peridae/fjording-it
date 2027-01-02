@@ -13,9 +13,7 @@ Every approved hour pays out {{THREADS_PER_HOUR}} threads. Threads are named aft
 
 ## The shop
 
-Spend threads on real prizes in the Shop. Most of them are small, so you can treat yourself after your first ship: stickers, a T-shirt, a domain for your website, or a PCB grant to get your board made. A few big ones, like a 3D printer or a Framework laptop, are there to save up for.
-
-Each prize shows roughly how many approved hours it takes. The shop opens soon, and your threads will wait for you until then.
+Spend threads on real prizes in the Shop. Every prize is priced from what it costs, at ${{USD_PER_HOUR}} for each hour of approved work, so a $10 grant takes ~3 hours. Most prizes are small, so you can treat yourself after your first ship: stickers, a T-shirt, a domain for your website, or a PCB grant to get your board made. A few big ones, like a 3D printer or a Framework laptop, are there to save up for. The shop opens soon, and your threads will wait for you until then.
 
 ## Your puffin
 
