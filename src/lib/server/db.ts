@@ -209,6 +209,19 @@ const MIGRATIONS = [
 		('prize', 'hardware', 549, 'Framework Laptop 12', 'A laptop you can open up and repair yourself (DIY edition).', 0, 40);
 
 	UPDATE shop_items SET price = CAST(ROUND(usd / 3.5 * 10) AS INTEGER) WHERE kind = 'prize' AND usd IS NOT NULL;
+	`,
+	// Item pictures, from the Hack Club YSWS shop catalogue, saved in static/shop/.
+	`
+	UPDATE shop_items SET image = '/shop/domain.webp' WHERE kind = 'prize' AND name = '$10 domain grant';
+	UPDATE shop_items SET image = '/shop/ai-credits.webp' WHERE kind = 'prize' AND name = '$10 AI credits grant';
+	UPDATE shop_items SET image = '/shop/pico-8.webp' WHERE kind = 'prize' AND name = 'PICO-8 licence';
+	UPDATE shop_items SET image = '/shop/google-play.webp' WHERE kind = 'prize' AND name = 'Google Play developer licence';
+	UPDATE shop_items SET image = '/shop/blahaj.webp' WHERE kind = 'prize' AND name = 'Blåhaj';
+	UPDATE shop_items SET image = '/shop/factorio.webp' WHERE kind = 'prize' AND name = 'Factorio';
+	UPDATE shop_items SET image = '/shop/apple-dev.webp' WHERE kind = 'prize' AND name = 'Apple developer licence';
+	UPDATE shop_items SET image = '/shop/flipper-zero.webp' WHERE kind = 'prize' AND name = 'Flipper Zero';
+	UPDATE shop_items SET image = '/shop/bambu-a1-mini.webp' WHERE kind = 'prize' AND name = 'Bambu Lab A1 Mini';
+	UPDATE shop_items SET image = '/shop/framework-12.webp' WHERE kind = 'prize' AND name = 'Framework Laptop 12';
 	`
 ];
 

@@ -92,7 +92,7 @@
 				{#if item}
 					<div class="absolute bottom-[86%] left-1/2 w-[42%] -translate-x-1/2">
 						{#if item.image}
-							<img src={item.image} alt="" class="aspect-square w-full rounded-xl border-2 border-neutral-200 object-cover shadow-card" loading="lazy" />
+							<img src={item.image} alt="" class="aspect-square w-full rounded-xl border-2 border-neutral-200 bg-white object-contain p-3 shadow-card" loading="lazy" />
 						{:else}
 							<div class="grid aspect-square w-full place-items-center rounded-xl border-2 border-neutral-200 bg-neutral-0 shadow-card">
 								<StitchIcon name="thread" size={56} class="text-brown-400" />
