@@ -213,7 +213,6 @@ const MIGRATIONS = [
 	// Item pictures, from the Hack Club YSWS shop catalogue, saved in static/shop/.
 	`
 	UPDATE shop_items SET image = '/shop/domain.webp' WHERE kind = 'prize' AND name = '$10 domain grant';
-	UPDATE shop_items SET image = '/shop/ai-credits.webp' WHERE kind = 'prize' AND name = '$10 AI credits grant';
 	UPDATE shop_items SET image = '/shop/pico-8.webp' WHERE kind = 'prize' AND name = 'PICO-8 licence';
 	UPDATE shop_items SET image = '/shop/google-play.webp' WHERE kind = 'prize' AND name = 'Google Play developer licence';
 	UPDATE shop_items SET image = '/shop/blahaj.webp' WHERE kind = 'prize' AND name = 'Blåhaj';

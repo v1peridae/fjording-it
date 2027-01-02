@@ -21,6 +21,23 @@
 	<title>Guides · Fjording</title>
 </svelte:head>
 
+{#if !data.open}
+<section class="relative z-10 mx-auto flex max-w-[560px] flex-col items-center gap-4 py-10 text-center font-display">
+	<img src="/puffin/questioning.webp" alt="" class="w-28" />
+	<h1 class="text-[32px] leading-none font-medium italic">Guides are under construction</h1>
+	<p class="font-averia text-[16px] leading-snug font-light">
+		We're rewriting them right now. Until they're back, ask anything in the Hack Club Slack and we'll help you out.
+	</p>
+</section>
+<img
+	src="/guides/mountains.webp"
+	alt="Snowy mountains over the fjord"
+	width="1440"
+	height="437"
+	loading="lazy"
+	class="-mx-5 block h-auto w-[calc(100%+2.5rem)] max-w-none md:-mx-20 md:w-[calc(100%+10rem)] dark:brightness-[0.8]"
+/>
+{:else}
 <h1 class="sr-only">Guides</h1>
 <ul class="relative z-10 grid gap-4 font-display sm:grid-cols-2 xl:grid-cols-4">
 	{#each data.guides as guide, i (guide.slug)}
@@ -68,6 +85,7 @@
 		class="block h-auto w-full dark:brightness-[0.8]"
 	/>
 </section>
+{/if}
 
 <style>
 	@media (min-width: 51.3125rem) {

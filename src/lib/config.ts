@@ -4,6 +4,8 @@ export const THREADS_PER_HOUR = 10;
 export const USD_PER_HOUR = 3.5;
 export const PROGRAM_START = '2026-11-15';
 export const SHOP_OPEN = false;
+// The guides are being reworded, so they show an "under construction" note until this is true.
+export const GUIDES_OPEN = false;
 export const MIN_SHIP_HOURS = 1;
 export const QUESTS: string[] = [];
 
