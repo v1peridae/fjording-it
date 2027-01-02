@@ -16,11 +16,10 @@ const left = (item: ShopItem) =>
 
 export const load: PageServerLoad = ({ locals }) => {
 	const user = locals.user!;
-	const items = SHOP_OPEN
-		? all<ShopItem>(
-				"SELECT * FROM shop_items WHERE kind = 'prize' AND active = 1 ORDER BY sort, price, id"
-			)
-		: [];
+	// While the shop is closed the prizes still show, so people know what they're saving for.
+	const items = all<ShopItem>(
+		"SELECT * FROM shop_items WHERE kind = 'prize' AND active = 1 ORDER BY sort, price, id"
+	);
 	return {
 		open: SHOP_OPEN,
 		perHour: THREADS_PER_HOUR,
@@ -31,6 +30,7 @@ export const load: PageServerLoad = ({ locals }) => {
 			description: i.description,
 			price: i.price,
 			image: i.image,
+			category: i.category,
 			left: left(i)
 		})),
 		orders: all<{ id: number; name: string; price: number; status: string; created_at: string }>(

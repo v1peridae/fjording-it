@@ -54,7 +54,7 @@
 	<ul class="flex flex-col gap-2 px-5 py-3 md:absolute md:inset-0 md:block md:p-0">
 		{#each ideas as idea (idea.name)}
 			<li class="font-display md:absolute md:max-w-[220px]" style:--x={idea.x} style:--y={idea.y}>
-				<span class="text-[17px] md:text-[18px]">{idea.name}</span>
+				<a href="/guides/first-project" class="text-[17px] underline decoration-dotted underline-offset-4 md:text-[18px]">{idea.name}</a>
 				<span class="block font-averia text-[13px] leading-snug font-light italic">{idea.note}</span>
 			</li>
 		{/each}

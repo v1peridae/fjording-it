@@ -177,6 +177,34 @@ const MIGRATIONS = [
 		('salmon', 'Atlantic salmon', 'rare', 60, 2.0, 15.0, 5),
 		('halibut', 'Halibut', 'rare', 80, 5.0, 60.0, 6),
 		('kraken', 'Baby kraken', 'legendary', 250, 10.0, 40.0, 7);
+	`,
+	// A fuller prize list, weighted toward small items. Prices follow the hours other Hack Club
+	// shops ask for the same things, at 10 threads an hour, and Third Space's best sellers.
+	`
+	ALTER TABLE shop_items ADD COLUMN category TEXT;
+	UPDATE shop_items SET category = 'merch' WHERE kind = 'prize' AND name IN ('Fjording sticker sheet', 'Wool socks', 'Hack Club hoodie');
+	UPDATE shop_items SET category = 'grants' WHERE kind = 'prize' AND name = 'Travel stipend: $10';
+	UPDATE shop_items SET category = 'hardware' WHERE kind = 'prize' AND name = 'Raspberry Pi 5';
+	UPDATE shop_items SET sort = CASE name WHEN 'Fjording sticker sheet' THEN 12 WHEN 'Travel stipend: $10' THEN 18
+		WHEN 'Wool socks' THEN 19 WHEN 'Hack Club hoodie' THEN 35 WHEN 'Raspberry Pi 5' THEN 38 ELSE sort END WHERE kind = 'prize';
+
+	INSERT INTO shop_items (kind, category, name, description, price, sort) VALUES
+		('prize', 'grants', '$10 domain grant', 'Put your project on a real web address.', 20, 10),
+		('prize', 'grants', '$10 AI credits grant', 'Credits for the AI tools you build with.', 20, 11),
+		('prize', 'software', 'Google Play developer licence', 'Publish your Android app to the Play Store.', 30, 12),
+		('prize', 'grants', '$12 PCB grant', 'Get the circuit board you designed made for real.', 30, 13),
+		('prize', 'merch', 'Fjording T-shirt', 'A Fjording shirt to wear on the boat.', 60, 14),
+		('prize', 'hardware', 'Orpheus Pico', 'Hack Club''s own little dev board, ready for your next build.', 60, 15),
+		('prize', 'software', 'Factorio', 'The factory must grow. So must your commit history.', 60, 16),
+		('prize', 'merch', 'Blåhaj', 'The big huggable shark. A favourite in every Hack Club shop.', 90, 17),
+		('prize', 'grants', '$50 hardware top-up', '$50 toward a laptop, PC, camera or tablet you''re saving for.', 150, 20),
+		('prize', 'software', 'Apple developer licence', 'A year of publishing apps to the App Store.', 160, 21),
+		('prize', 'software', 'PICO-8 licence', 'The fantasy console for tiny games.', 170, 22),
+		('prize', 'software', 'Aseprite licence', 'Pixel art and animation software. Pairs well with Lapse.', 180, 23),
+		('prize', 'hardware', 'Polaroid camera', 'Instant photos of your trip to the fjord.', 320, 30),
+		('prize', 'hardware', 'Flipper Zero', 'A pocket multi-tool for radio, NFC and infrared tinkering.', 400, 31),
+		('prize', 'hardware', 'Bambu Lab A1 Mini', 'A small 3D printer that just works.', 550, 32),
+		('prize', 'hardware', 'Framework Laptop 12', 'A laptop you can open up and repair yourself.', 1200, 40);
 	`
 ];
 

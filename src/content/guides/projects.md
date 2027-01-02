@@ -19,20 +19,4 @@ A good entry answers: what did you make since last time, what got in your way, a
 
 ## Shipping
 
-Shipping sends your project to a reviewer. Before you can ship, you need a verified Hack Club account, a banner image and a short description on the project, and at least {{MIN_SHIP_HOURS}} of new time since the project's last ship.
-
-The checklist for software projects:
-
-{{SHIP_CHECKLIST_SOFTWARE}}
-
-Hardware projects also need:
-
-{{SHIP_CHECKLIST_HARDWARE}}
-
-## Review
-
-A person reviews every ship. They look at the repo, the demo, your journal and your hours, then approve them, approve fewer hours, ask for changes, or reject the ship. Whatever they decide, their note shows up on your project's timeline. If they ask for changes, fix things up and ship again.
-
-## Can I ship during the beta?
-
-The beta is for testing the flow, so ships made now are test ships. Keep building and journalling: your Hackatime hours keep counting, and you can ship for real once Fjording opens.
+When your project is ready for someone else to try, ship it. [How to ship without getting sent back](/guides/shipping) has the checklist and the common mistakes.

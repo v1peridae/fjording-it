@@ -13,7 +13,9 @@ Every approved hour pays out {{THREADS_PER_HOUR}} threads. Threads are named aft
 
 ## The shop
 
-Spend threads on real prizes in the Shop, from stickers to hardware and travel help toward Norway. The Shop is still being stocked, so your threads will wait for you until it opens.
+Spend threads on real prizes in the Shop. Most of them are small, so you can treat yourself after your first ship: stickers, a T-shirt, a domain for your website, or a PCB grant to get your board made. A few big ones, like a 3D printer or a Framework laptop, are there to save up for.
+
+Each prize shows roughly how many approved hours it takes. The shop opens soon, and your threads will wait for you until then.
 
 ## Your puffin
 

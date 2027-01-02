@@ -83,6 +83,7 @@ export type Ship = {
 export type ShopItem = {
 	id: number;
 	kind: 'prize' | 'swan';
+	category: string | null;
 	name: string;
 	description: string;
 	price: number;

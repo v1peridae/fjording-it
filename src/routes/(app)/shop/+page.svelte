@@ -9,18 +9,29 @@
 	const STATUS: Record<string, string> = { pending: 'on its way soon', fulfilled: 'sent', refunded: 'refunded' };
 	const date = (at: string) => new Date(at.replace(' ', 'T') + 'Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-	// Sort options from Joy's shop design. Featured keeps the order set in the database.
+	// Sort and category filters from Joy's shop design. Featured keeps the order set in the database.
+	const CATEGORIES = [
+		['all', 'All categories'],
+		['merch', 'Merch'],
+		['grants', 'Grants'],
+		['software', 'Software'],
+		['hardware', 'Hardware']
+	] as const;
 	let sort = $state<'featured' | 'low' | 'high'>('featured');
+	let category = $state<(typeof CATEGORIES)[number][0]>('all');
+	let cheap = $state(false);
 	const sorted = $derived(
-		sort === 'featured' ? data.items : [...data.items].sort((a, b) => (sort === 'low' ? a.price - b.price : b.price - a.price))
+		(sort === 'featured' ? data.items : [...data.items].sort((a, b) => (sort === 'low' ? a.price - b.price : b.price - a.price))).filter(
+			(i) => (category === 'all' || i.category === category) && (!cheap || i.price <= 100)
+		)
 	);
 	const hoursFor = (price: number) => {
 		const h = price / data.perHour;
 		return Number.isInteger(h) ? h : h.toFixed(1);
 	};
 
-	// While the shop is closed, the islands float empty.
-	const slots = $derived(sorted.length ? sorted : Array.from({ length: 5 }, () => null));
+	// With nothing to show, the islands float empty.
+	const slots = $derived(sorted.length ? sorted : Array.from({ length: 3 }, () => null));
 </script>
 
 <svelte:head>
@@ -35,7 +46,7 @@
 			{#if data.open}
 				Spend them here on prizes, or on puffins from the bag in the pond.
 			{:else}
-				We're still stocking the islands, so your threads will be waiting when the shop opens. Puffins are already for sale from the bag in the pond.
+				The shop opens soon. Here's what you'll be able to get, and your threads will be waiting. Puffins are already for sale from the bag in the pond.
 			{/if}
 		</p>
 	</div>
@@ -54,17 +65,24 @@
 {/if}
 
 {#if data.items.length > 1}
-	<div class="mt-6 flex items-center gap-2 border-b-2 border-dashed border-neutral-200 pb-3 font-averia text-[15px]">
+	<div class="mt-6 flex flex-wrap items-center gap-2 border-b-2 border-dashed border-neutral-200 pb-3 font-averia text-[15px]">
 		<label for="sort" class="font-light">Sort by</label>
 		<select id="sort" bind:value={sort} class="cursor-pointer rounded-full border border-neutral-200 bg-neutral-0 px-3 py-1 text-[15px]">
 			<option value="featured">Featured</option>
 			<option value="low">Price: low to high</option>
 			<option value="high">Price: high to low</option>
 		</select>
+		<label for="category" class="ms-2 font-light">Category</label>
+		<select id="category" bind:value={category} class="cursor-pointer rounded-full border border-neutral-200 bg-neutral-0 px-3 py-1 text-[15px]">
+			{#each CATEGORIES as [value, label] (value)}<option {value}>{label}</option>{/each}
+		</select>
+		<label class="ms-2 flex cursor-pointer items-center gap-1.5 font-light">
+			<input type="checkbox" bind:checked={cheap} class="size-4" /> 10 hours or less
+		</label>
 	</div>
 {/if}
 
-<ul class="mt-10 grid gap-x-2 gap-y-16 sm:grid-cols-2 lg:grid-cols-3" aria-label={data.open ? 'Prizes' : 'The shop is being stocked'}>
+<ul class="mt-10 grid gap-x-2 gap-y-16 sm:grid-cols-2 lg:grid-cols-3" aria-label="Prizes">
 	{#each slots as item, i (item?.id ?? `empty-${i}`)}
 		<li class={["flex flex-col items-center gap-3 font-display", item && "pt-[min(33%,145px)]"]}>
 			<div
@@ -105,10 +123,10 @@
 					>
 						<input type="hidden" name="item" value={item.id} />
 						<button
-							disabled={soldOut || data.balance < item.price}
+							disabled={!data.open || soldOut || data.balance < item.price}
 							class="cursor-pointer rounded-[15px] border-2 border-neutral-200 bg-wood px-4 py-1.5 text-[16px] text-snow shadow-card disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-brown-400"
 						>
-							{soldOut ? 'Sold out' : data.balance < item.price ? `${item.price - data.balance} to go` : 'Buy'}
+							{!data.open ? 'Opens soon' : soldOut ? 'Sold out' : data.balance < item.price ? `${item.price - data.balance} to go` : 'Buy'}
 						</button>
 					</form>
 				</div>
